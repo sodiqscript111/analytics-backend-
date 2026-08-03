@@ -65,9 +65,6 @@ elasticsearch:
 	if cfg.Postgres.Host != "localhost" {
 		t.Errorf("expected postgres host localhost, got %s", cfg.Postgres.Host)
 	}
-	if cfg.ClickHouse.Database != "analytics" {
-		t.Errorf("expected clickhouse database analytics, got %s", cfg.ClickHouse.Database)
-	}
 	if cfg.Elasticsearch.Addr != "http://localhost:9200" {
 		t.Errorf("expected elasticsearch addr http://localhost:9200, got %s", cfg.Elasticsearch.Addr)
 	}

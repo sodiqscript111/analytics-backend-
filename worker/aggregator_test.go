@@ -14,7 +14,6 @@ type MockEventStore struct {
 	ReadFromGroupFunc               func() ([]redis.XMessage, error)
 	BatchAddToDatabaseFunc          func(events []models.Event) error
 	BatchCreateAggregatedEventsFunc func(aggEvents []*models.AggregatedEvent) error
-	BatchInsertToClickHouseFunc     func(events []models.Event) error
 	BatchCreateUserEventMapsFunc    func(userMaps []models.UserEventMap) error
 	EnqueueEventsForIndexingFunc    func(ctx context.Context, events []models.Event) error
 	PushToRecentFeedFunc            func(ctx context.Context, data []byte, id int64) error
@@ -43,12 +42,6 @@ func (m *MockEventStore) BatchAddToDatabase(events []models.Event) error {
 	return nil
 }
 
-func (m *MockEventStore) BatchInsertToClickHouse(events []models.Event) error {
-	if m.BatchInsertToClickHouseFunc != nil {
-		return m.BatchInsertToClickHouseFunc(events)
-	}
-	return nil
-}
 
 func (m *MockEventStore) BatchCreateUserEventMaps(userMaps []models.UserEventMap) error {
 	if m.BatchCreateUserEventMapsFunc != nil {
@@ -183,44 +176,6 @@ func TestProcessAggregatedBatch_ReadError(t *testing.T) {
 	}
 }
 
-func TestProcessAggregatedBatch_DoesNotAckOnClickHouseFailure(t *testing.T) {
-	acked := false
-	mockStore := &MockEventStore{
-		ReadFromGroupFunc: func() ([]redis.XMessage, error) {
-			return []redis.XMessage{
-				{
-					ID: "1-0",
-					Values: map[string]interface{}{
-						"id":        "123",
-						"user_id":   "user1",
-						"action":    "click",
-						"element":   "button1",
-						"timestamp": time.Now().Format(time.RFC3339),
-					},
-				},
-			}, nil
-		},
-		BatchCreateAggregatedEventsFunc: func(aggEvents []*models.AggregatedEvent) error {
-			aggEvents[0].ID = 100
-			return nil
-		},
-		BatchInsertToClickHouseFunc: func(events []models.Event) error {
-			return errors.New("clickhouse down")
-		},
-		AckMessageFunc: func(ids ...string) error {
-			acked = true
-			return nil
-		},
-	}
-
-	err := processAggregatedBatch(mockStore)
-	if err == nil {
-		t.Fatal("expected error when clickhouse insert fails")
-	}
-	if acked {
-		t.Fatal("expected messages to remain unacked on clickhouse failure")
-	}
-}
 
 func TestProcessAggregatedBatch_AcksEvenWhenIndexEnqueueFails(t *testing.T) {
 	acked := false

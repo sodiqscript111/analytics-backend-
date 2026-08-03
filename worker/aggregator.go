@@ -32,7 +32,6 @@ type EventStore interface {
 	ReadFromGroup() ([]redis.XMessage, error)
 	BatchAddToDatabase(events []models.Event) error
 	BatchCreateAggregatedEvents(aggEvents []*models.AggregatedEvent) error
-	BatchInsertToClickHouse(events []models.Event) error
 	BatchCreateUserEventMaps(userMaps []models.UserEventMap) error
 	EnqueueEventsForIndexing(ctx context.Context, events []models.Event) error
 	PushToRecentFeed(ctx context.Context, data []byte, id int64) error
@@ -54,10 +53,6 @@ func (s *DefaultEventStore) BatchAddToDatabase(events []models.Event) error {
 
 func (s *DefaultEventStore) BatchCreateAggregatedEvents(aggEvents []*models.AggregatedEvent) error {
 	return database.BatchCreateAggregatedEvents(aggEvents)
-}
-
-func (s *DefaultEventStore) BatchInsertToClickHouse(events []models.Event) error {
-	return database.BatchInsertToClickHouse(events)
 }
 
 func (s *DefaultEventStore) BatchCreateUserEventMaps(userMaps []models.UserEventMap) error {
@@ -194,12 +189,6 @@ func processAggregatedBatch(store EventStore) error {
 				UserID:            userID,
 			})
 		}
-	}
-
-	if err := store.BatchInsertToClickHouse(decodedEvents); err != nil {
-		log.Printf("Failed to insert batch to ClickHouse: %v", err)
-		metrics.EventsFailed.WithLabelValues("clickhouse_insert").Inc()
-		return err
 	}
 
 	if err := store.BatchCreateUserEventMaps(allUserMaps); err != nil {
