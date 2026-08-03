@@ -52,6 +52,10 @@ func Initdb(cfg config.PostgresConfig) {
 		log.Fatalf("Failed to migrate database: %v", err)
 	}
 
+	if err := db.Exec("CREATE EXTENSION IF NOT EXISTS timescaledb_toolkit;").Error; err != nil {
+		log.Printf("Note: failed to create timescaledb_toolkit extension: %v", err)
+	}
+
 	if err := db.Exec("SELECT create_hypertable('events', 'timestamp', migrate_data => true, if_not_exists => true);").Error; err != nil {
 		log.Printf("Note: create_hypertable failed (normal if already created or not running TimescaleDB): %v", err)
 	}
@@ -186,7 +190,7 @@ type TimescaleAnalytics struct {
 	AvgDuration float64 `gorm:"column:avg_duration"`
 }
 
-func GetAnalyticsFromTimescaleDB(ctx context.Context) ([]TimescaleAnalytics, error) {
+func GetAnalyticsFromTimescaleDB(ctx context.Context) ([]TimescaleAnalytics, int64, error) {
 	started := time.Now()
 	var results []TimescaleAnalytics
 	query := `
@@ -200,8 +204,18 @@ func GetAnalyticsFromTimescaleDB(ctx context.Context) ([]TimescaleAnalytics, err
 	`
 	if err := DB.WithContext(ctx).Raw(query).Scan(&results).Error; err != nil {
 		observeDBOperation("postgres", "select_analytics", "events", started, err)
-		return nil, err
+		return nil, 0, err
 	}
+
+	var uniqueUsers int64
+	uniqueQuery := `SELECT hyperloglog_approx_count(hyperloglog(16, user_id)) FROM events;`
+	if err := DB.WithContext(ctx).Raw(uniqueQuery).Scan(&uniqueUsers).Error; err != nil {
+		log.Printf("Warning: failed to get unique users from hyperloglog: %v", err)
+		// Fallback to standard COUNT DISTINCT if hyperfunctions fail
+		fallbackQuery := `SELECT COUNT(DISTINCT user_id) FROM events;`
+		DB.WithContext(ctx).Raw(fallbackQuery).Scan(&uniqueUsers)
+	}
+
 	observeDBOperation("postgres", "select_analytics", "events", started, nil)
-	return results, nil
+	return results, uniqueUsers, nil
 }

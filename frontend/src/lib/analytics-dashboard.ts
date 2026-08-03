@@ -7,6 +7,7 @@ export interface AnalyticsData {
   action_counts: Record<string, number>;
   avg_duration: number;
   total_events: number;
+  unique_users?: number;
   processing_type: string;
 }
 
