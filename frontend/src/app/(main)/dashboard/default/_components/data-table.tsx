@@ -4,13 +4,7 @@ import { Search, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Brackets } from "@/components/ui/brackets";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -88,22 +82,24 @@ export function DataTable({
   onLoadMore,
 }: DataTableProps) {
   return (
-    <Card>
-      <CardHeader className="gap-4">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle>Event Log</CardTitle>
-            <CardDescription>
-              {isSearchMode
-                ? `${resultCount} search results from ${sourceLabel}${searchTookMs ? ` in ${searchTookMs}ms` : ""}`
-                : `${resultCount} recent events from ${sourceLabel}`}
-            </CardDescription>
-          </div>
-          <Badge variant={isSearchMode ? "default" : "outline"}>
-            {isSearchMode ? "Search mode" : "Default view"}
-          </Badge>
+    <div className="group relative border border-gray-800 bg-black/30 p-6 transition-all hover:border-gray-600 hover:bg-white/5">
+      <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
+      
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-2">
+          <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Event Log</h3>
+          <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">
+            {isSearchMode
+              ? `${resultCount} results from ${sourceLabel}${searchTookMs ? ` in ${searchTookMs}ms` : ""}`
+              : `${resultCount} recent events from ${sourceLabel}`}
+          </p>
         </div>
+        <div className={`px-2 py-1 text-[10px] font-mono uppercase tracking-widest border ${isSearchMode ? "border-gray-400 text-white" : "border-gray-800 text-gray-500"}`}>
+          {isSearchMode ? "Search mode" : "Default view"}
+        </div>
+      </div>
 
+      <div className="mb-6 space-y-4">
         <div className="grid gap-3 md:grid-cols-5">
           <div className="md:col-span-2">
             <div className="relative">
@@ -161,19 +157,19 @@ export function DataTable({
             onChange={(event) => onFilterChange({ to: event.target.value })}
           />
         </div>
-      </CardHeader>
+      </div>
 
-      <CardContent>
+      <div>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-[110px]">ID</TableHead>
-                <TableHead>User</TableHead>
-                <TableHead>Action</TableHead>
-                <TableHead>Element</TableHead>
-                <TableHead className="text-right">Duration</TableHead>
-                <TableHead className="text-right">Timestamp</TableHead>
+              <TableRow className="border-gray-800 hover:bg-white/5">
+                <TableHead className="w-[110px] text-xs font-mono uppercase tracking-widest text-gray-400">ID</TableHead>
+                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-400">User</TableHead>
+                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-400">Action</TableHead>
+                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-400">Element</TableHead>
+                <TableHead className="text-right text-xs font-mono uppercase tracking-widest text-gray-400">Duration</TableHead>
+                <TableHead className="text-right text-xs font-mono uppercase tracking-widest text-gray-400">Timestamp</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -199,24 +195,21 @@ export function DataTable({
                 </TableRow>
               ) : (
                 data.map((event, index) => (
-                  <TableRow key={`${event.id}-${index}`}>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
+                  <TableRow key={`${event.id}-${index}`} className="border-gray-800 hover:bg-white/5">
+                    <TableCell className="font-mono text-xs text-gray-500">
                       {truncateId(event.id)}
                     </TableCell>
-                    <TableCell className="font-medium">{event.user_id}</TableCell>
+                    <TableCell className="font-mono text-xs text-white">{event.user_id}</TableCell>
                     <TableCell>
-                      <Badge
-                        variant={actionColors[event.action] ?? "default"}
-                        className="capitalize"
-                      >
+                      <div className="inline-block border border-gray-700 bg-black px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-gray-300">
                         {event.action}
-                      </Badge>
+                      </div>
                     </TableCell>
-                    <TableCell>{event.element}</TableCell>
-                    <TableCell className="text-right font-mono tabular-nums">
+                    <TableCell className="font-mono text-xs text-gray-300">{event.element}</TableCell>
+                    <TableCell className="text-right font-mono text-xs tabular-nums text-white">
                       {event.duration?.toFixed(2)}ms
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground">
+                    <TableCell className="text-right font-mono text-xs text-gray-500">
                       {formatTimestamp(event.timestamp)}
                     </TableCell>
                   </TableRow>
@@ -238,7 +231,7 @@ export function DataTable({
             </Button>
           </div>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

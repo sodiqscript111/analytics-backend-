@@ -309,37 +309,41 @@ function RealtimeAnalyticsPage() {
     : events;
 
   return (
-    <div className="@container/main flex flex-col gap-4 md:gap-6">
-      <div className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">Realtime Analytics</h1>
-          <p className="text-sm text-muted-foreground">
-            Live event feed, lighter refresh cadence, and fast event search.
-          </p>
-        </div>
+    <div className="@container/main flex flex-col min-h-screen bg-black text-white">
+      {/* Header matching Pathwatch style */}
+      <header className="border-b border-gray-800 px-4 py-6 md:px-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
+            <h1 className="text-xl uppercase tracking-[0.2em]">Realtime Analytics</h1>
+            <p className="text-xs uppercase tracking-[0.25em] text-gray-500">
+              Live event feed and fast search
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant={autoRefresh ? "default" : "outline"}
-            size="sm"
-            onClick={() => setAutoRefresh((current) => !current)}
-          >
-            Auto refresh {autoRefresh ? "on" : "off"}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleManualRefresh}
-            disabled={isAnalyticsLoading || isEventsLoading || isSearchLoading}
-          >
-            <RefreshCcw className="size-4" />
-            Refresh
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            {lastUpdated ? `Updated ${lastUpdated}` : "Waiting for first refresh"}
-          </span>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="text-xs font-mono tracking-widest text-gray-600">
+              {lastUpdated ? `LAST_SYNC:${lastUpdated}` : "WAITING..."}
+            </span>
+            <button
+              className={`flex items-center gap-2 border px-4 py-2 text-xs uppercase tracking-widest transition-colors ${autoRefresh ? 'border-gray-400 text-white hover:bg-white/10' : 'border-gray-800 text-gray-400 hover:bg-white/5'}`}
+              onClick={() => setAutoRefresh((current) => !current)}
+            >
+              AUTO_REFRESH:{autoRefresh ? "ON" : "OFF"}
+            </button>
+            <button
+              className="flex items-center gap-2 border border-gray-800 px-4 py-2 text-xs uppercase tracking-widest text-gray-400 transition-colors hover:bg-white/5 disabled:opacity-50"
+              onClick={handleManualRefresh}
+              disabled={isAnalyticsLoading || isEventsLoading || isSearchLoading}
+            >
+              <RefreshCcw className="size-3" />
+              SYNC
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="flex-1 space-y-8 p-4 md:p-8">
 
       <SectionCards analytics={analytics} />
       <ChartAreaInteractive analytics={analytics} recentFeed={recentFeed} />
@@ -357,6 +361,7 @@ function RealtimeAnalyticsPage() {
         onClearFilters={clearFilters}
         onLoadMore={handleLoadMore}
       />
+      </main>
     </div>
   );
 }

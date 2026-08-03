@@ -4,18 +4,12 @@ import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { Brackets } from "@/components/ui/brackets";
 import type { AnalyticsData, EventItem } from "@/lib/analytics-dashboard";
 
 const chartConfig = {
@@ -47,90 +41,86 @@ export function ChartAreaInteractive({
   const displayFeed = React.useMemo(() => recentFeed.slice(0, 7), [recentFeed]);
 
   return (
-    <div className="grid grid-cols-1 gap-4 @3xl/main:grid-cols-5">
-      <Card className="@3xl/main:col-span-3">
-        <CardHeader>
-          <CardTitle>Action Breakdown</CardTitle>
-          <CardDescription>
-            Event count per action type from TimescaleDB.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
+    <div className="grid grid-cols-1 gap-8 @3xl/main:grid-cols-5">
+      <div className="group relative @3xl/main:col-span-3 border border-gray-800 bg-black/30 p-6 transition-all hover:border-gray-600 hover:bg-white/5">
+        <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
+        <div className="mb-6 space-y-2">
+          <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Action Breakdown</h3>
+          <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">Event count per action</p>
+        </div>
+        <div className="w-full">
           <ChartContainer
             config={chartConfig}
             className="aspect-auto h-62 w-full"
           >
             <BarChart data={chartData} layout="vertical">
-              <CartesianGrid horizontal={false} />
-              <XAxis type="number" tickLine={false} axisLine={false} />
+              <CartesianGrid horizontal={false} stroke="#1f2937" strokeDasharray="3 3" />
+              <XAxis type="number" tickLine={false} axisLine={false} tick={{ fill: "#6b7280", fontSize: 12, fontFamily: "monospace" }} />
               <YAxis
                 dataKey="action"
                 type="category"
                 tickLine={false}
                 axisLine={false}
                 width={80}
-                className="text-xs"
+                className="text-xs uppercase font-mono tracking-widest fill-gray-400"
               />
               <ChartTooltip
-                cursor={false}
+                cursor={{ fill: "rgba(255,255,255,0.05)" }}
                 content={<ChartTooltipContent indicator="line" />}
               />
               <Bar
                 dataKey="count"
-                fill="var(--color-count)"
-                radius={[0, 4, 4, 0]}
+                fill="#ffffff"
+                radius={[0, 0, 0, 0]}
               />
             </BarChart>
           </ChartContainer>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <Card className="@3xl/main:col-span-2">
-        <CardHeader>
-          <CardTitle>Recent Feed</CardTitle>
-          <CardDescription>
-            Live events from the SSE stream.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-2 sm:px-6">
-          <div className="space-y-3">
-            {displayFeed.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                No recent events
-              </p>
-            ) : (
-              displayFeed.map((event) => (
-                <div
-                  key={event.id}
-                  className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm"
-                >
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-medium capitalize">{event.action}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {event.element} · {event.user_id}
-                    </span>
-                  </div>
-                  <div className="flex flex-col items-end gap-0.5">
-                    <span className="font-mono text-xs tabular-nums">
-                      {event.duration?.toFixed(1)}ms
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {event.timestamp
-                        ? new Date(event.timestamp).toLocaleTimeString("en-US", {
-                            hour12: false,
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            second: "2-digit",
-                          })
-                        : "-"}
-                    </span>
-                  </div>
+      <div className="group relative @3xl/main:col-span-2 border border-gray-800 bg-black/30 p-6 transition-all hover:border-gray-600 hover:bg-white/5">
+        <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
+        <div className="mb-6 space-y-2">
+          <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Recent Feed</h3>
+          <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">Live SSE Stream</p>
+        </div>
+        <div className="space-y-4">
+          {displayFeed.length === 0 ? (
+            <p className="py-8 text-center text-xs uppercase tracking-widest text-gray-600">
+              No recent events
+            </p>
+          ) : (
+            displayFeed.map((event) => (
+              <div
+                key={event.id}
+                className="flex items-center justify-between border-b border-gray-800 pb-3 text-sm last:border-0 last:pb-0"
+              >
+                <div className="flex flex-col gap-1">
+                  <span className="font-mono text-sm uppercase tracking-wider text-white">{event.action}</span>
+                  <span className="font-mono text-xs text-gray-500">
+                    {event.element} <span className="text-gray-700">·</span> {event.user_id}
+                  </span>
                 </div>
-              ))
-            )}
-          </div>
-        </CardContent>
-      </Card>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="font-mono text-xs tabular-nums tracking-widest text-white">
+                    {event.duration?.toFixed(1)}ms
+                  </span>
+                  <span className="font-mono text-xs text-gray-500">
+                    {event.timestamp
+                      ? new Date(event.timestamp).toLocaleTimeString("en-US", {
+                          hour12: false,
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
+                        })
+                      : "-"}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
     </div>
   );
 }

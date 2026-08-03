@@ -2,15 +2,7 @@
 
 import { Activity, Database, TrendingUp, Zap, Users } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Brackets } from "@/components/ui/brackets";
 import type { AnalyticsData } from "@/lib/analytics-dashboard";
 
 interface SectionCardsProps {
@@ -27,121 +19,128 @@ export function SectionCards({ analytics }: SectionCardsProps) {
   const processingType = analytics?.processing_type ?? "-";
 
   return (
-    <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-5 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Total Events</CardDescription>
-          <CardTitle className="text-2xl tabular-nums font-semibold @[250px]/card:text-3xl">
+    <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-5">
+      
+      {/* Total Events */}
+      <div className="group relative flex flex-col justify-between gap-6 border border-gray-800 bg-black/30 p-6 text-left transition-all hover:border-gray-600 hover:bg-white/5">
+        <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
+        <div className="space-y-4">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center border border-gray-700 bg-black/40">
+                <Activity size={20} className="text-gray-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Total Events</h3>
+                <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">Live feed</p>
+              </div>
+            </div>
+          </div>
+          <div className="text-3xl tabular-nums font-semibold text-white tracking-widest">
             {totalEvents.toLocaleString()}
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <Activity className="size-3" />
-              Live
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Events processed <TrendingUp className="size-4" />
           </div>
-          <div className="text-muted-foreground">
-            Total events ingested via pipeline
-          </div>
-        </CardFooter>
-      </Card>
+        </div>
+        <div className="flex items-center gap-4 border-t border-gray-800 pt-4">
+           <span className="text-xs text-gray-400 uppercase tracking-[0.15em]">Total events ingested</span>
+        </div>
+      </div>
 
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Avg Duration</CardDescription>
-          <CardTitle className="text-2xl tabular-nums font-semibold @[250px]/card:text-3xl">
+      {/* Avg Duration */}
+      <div className="group relative flex flex-col justify-between gap-6 border border-gray-800 bg-black/30 p-6 text-left transition-all hover:border-gray-600 hover:bg-white/5">
+        <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
+        <div className="space-y-4">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center border border-gray-700 bg-black/40">
+                <Zap size={20} className="text-gray-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Avg Duration</h3>
+                <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">Performance</p>
+              </div>
+            </div>
+          </div>
+          <div className="text-3xl tabular-nums font-semibold text-white tracking-widest">
             {avgDuration.toFixed(2)}ms
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <Zap className="size-3" />
-              Perf
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Average event duration
           </div>
-          <div className="text-muted-foreground">
-            Milliseconds per event interaction
-          </div>
-        </CardFooter>
-      </Card>
+        </div>
+        <div className="flex items-center gap-4 border-t border-gray-800 pt-4">
+           <span className="text-xs text-gray-400 uppercase tracking-[0.15em]">Ms per interaction</span>
+        </div>
+      </div>
 
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Unique Actions</CardDescription>
-          <CardTitle className="text-2xl tabular-nums font-semibold @[250px]/card:text-3xl">
+      {/* Unique Actions */}
+      <div className="group relative flex flex-col justify-between gap-6 border border-gray-800 bg-black/30 p-6 text-left transition-all hover:border-gray-600 hover:bg-white/5">
+        <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
+        <div className="space-y-4">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center border border-gray-700 bg-black/40">
+                <TrendingUp size={20} className="text-gray-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Unique Actions</h3>
+                <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">Event types</p>
+              </div>
+            </div>
+          </div>
+          <div className="text-3xl tabular-nums font-semibold text-white tracking-widest">
             {uniqueActions}
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <TrendingUp className="size-3" />
-              Types
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Distinct action types <TrendingUp className="size-4" />
           </div>
-          <div className="text-muted-foreground">
-            click, scroll, hover, submit, and navigation events
-          </div>
-        </CardFooter>
-      </Card>
+        </div>
+        <div className="flex items-center gap-4 border-t border-gray-800 pt-4">
+           <span className="text-xs text-gray-400 uppercase tracking-[0.15em]">Distinct action types</span>
+        </div>
+      </div>
 
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Unique Active Users</CardDescription>
-          <CardTitle className="text-2xl tabular-nums font-semibold @[250px]/card:text-3xl">
+      {/* Unique Active Users */}
+      <div className="group relative flex flex-col justify-between gap-6 border border-gray-800 bg-black/30 p-6 text-left transition-all hover:border-gray-600 hover:bg-white/5">
+        <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
+        <div className="space-y-4">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center border border-gray-700 bg-black/40">
+                <Users size={20} className="text-gray-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Active Users</h3>
+                <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">HyperLogLog</p>
+              </div>
+            </div>
+          </div>
+          <div className="text-3xl tabular-nums font-semibold text-white tracking-widest">
             {uniqueUsersCount.toLocaleString()}
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <Users className="size-3" />
-              Users
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Approx distinct users
           </div>
-          <div className="text-muted-foreground">
-            Calculated via HyperLogLog
-          </div>
-        </CardFooter>
-      </Card>
+        </div>
+        <div className="flex items-center gap-4 border-t border-gray-800 pt-4">
+           <span className="text-xs text-gray-400 uppercase tracking-[0.15em]">Approx distinct users</span>
+        </div>
+      </div>
 
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Processing Engine</CardDescription>
-          <CardTitle className="text-2xl tabular-nums font-semibold capitalize @[250px]/card:text-3xl">
+      {/* Processing Engine */}
+      <div className="group relative flex flex-col justify-between gap-6 border border-gray-800 bg-black/30 p-6 text-left transition-all hover:border-gray-600 hover:bg-white/5">
+        <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
+        <div className="space-y-4">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center border border-gray-700 bg-black/40">
+                <Database size={20} className="text-gray-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Engine</h3>
+                <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">Infrastructure</p>
+              </div>
+            </div>
+          </div>
+          <div className="text-3xl tabular-nums font-semibold text-white tracking-widest capitalize">
             {processingType}
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <Database className="size-3" />
-              Engine
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Analytics engine type
           </div>
-          <div className="text-muted-foreground">
-            Go + Redis + TimescaleDB + Postgres + Elasticsearch
-          </div>
-        </CardFooter>
-      </Card>
+        </div>
+        <div className="flex items-center gap-4 border-t border-gray-800 pt-4">
+           <span className="text-xs text-gray-400 uppercase tracking-[0.15em]">Go + TimescaleDB</span>
+        </div>
+      </div>
+
     </div>
   );
 }
