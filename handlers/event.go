@@ -40,6 +40,13 @@ func GetEvent(c *gin.Context) {
 		eventPtr.Timestamp = time.Now()
 	}
 
+	ip := c.ClientIP()
+	if country := c.GetHeader("Cf-Ipcountry"); country != "" {
+		eventPtr.Location = country
+	} else {
+		eventPtr.Location = utils.GetCountryFromIP(ip)
+	}
+
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 

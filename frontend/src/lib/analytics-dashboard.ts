@@ -18,6 +18,7 @@ export interface EventItem {
   element: string;
   duration: number;
   timestamp: string;
+  location?: string;
 }
 
 export interface SearchFilters {

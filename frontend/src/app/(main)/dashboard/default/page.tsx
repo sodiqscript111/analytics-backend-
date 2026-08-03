@@ -27,6 +27,7 @@ function getMockEvents(count = 50): EventItem[] {
     user_id: `user_${Math.floor(Math.random() * 5) + 1}`,
     action: ["click", "scroll", "hover", "submit", "navigate"][Math.floor(Math.random() * 5)],
     element: ["button", "link", "form", "div", "input"][Math.floor(Math.random() * 5)],
+    location: ["US", "GB", "DE", "JP", "BR", "FR", "CA"][Math.floor(Math.random() * 7)],
     duration: Math.floor(Math.random() * 100),
     timestamp: new Date(Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000)).toISOString(),
   })).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
@@ -306,23 +307,23 @@ function RealtimeAnalyticsPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <h1 className="text-xl uppercase tracking-[0.2em]">Realtime Analytics</h1>
-            <p className="text-xs uppercase tracking-[0.25em] text-gray-500">
+            <p className="text-xs uppercase tracking-[0.25em] text-gray-300">
               Live event feed and fast search
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <span className="text-xs font-mono tracking-widest text-gray-600">
+            <span className="text-xs font-mono tracking-widest text-gray-400">
               {lastUpdated ? `LAST_SYNC:${lastUpdated}` : "WAITING..."}
             </span>
             <button
-              className={`flex items-center gap-2 border px-4 py-2 text-xs uppercase tracking-widest transition-colors ${autoRefresh ? 'border-gray-400 text-white hover:bg-white/10' : 'border-gray-800 text-gray-400 hover:bg-white/5'}`}
+              className={`flex items-center gap-2 border px-4 py-2 text-xs uppercase tracking-widest transition-colors ${autoRefresh ? 'border-gray-400 text-white hover:bg-white/10' : 'border-white/10 text-gray-400 hover:bg-white/5'}`}
               onClick={() => setAutoRefresh((current) => !current)}
             >
               AUTO_REFRESH:{autoRefresh ? "ON" : "OFF"}
             </button>
             <button
-              className="flex items-center gap-2 border border-gray-800 px-4 py-2 text-xs uppercase tracking-widest text-gray-400 transition-colors hover:bg-white/5 disabled:opacity-50"
+              className="flex items-center gap-2 border border-white/10 px-4 py-2 text-xs uppercase tracking-widest text-gray-400 transition-colors hover:bg-white/5 disabled:opacity-50"
               onClick={handleManualRefresh}
               disabled={isAnalyticsLoading || isEventsLoading || isSearchLoading}
             >

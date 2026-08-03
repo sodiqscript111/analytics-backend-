@@ -38,7 +38,7 @@ export function ChartAreaInteractive({
       .sort((left, right) => right.count - left.count);
   }, [analytics]);
 
-  const displayFeed = React.useMemo(() => recentFeed.slice(0, 7), [recentFeed]);
+  const displayFeed = React.useMemo(() => recentFeed.slice(0, 5), [recentFeed]);
 
   return (
     <div className="grid grid-cols-1 gap-8 @3xl/main:grid-cols-5">
@@ -51,7 +51,7 @@ export function ChartAreaInteractive({
         <div className="w-full">
           <ChartContainer
             config={chartConfig}
-            className="aspect-auto h-62 w-full"
+            className="aspect-auto h-48 w-full"
           >
             <BarChart data={chartData} layout="vertical">
               <CartesianGrid horizontal={false} stroke="#1f2937" strokeDasharray="3 3" />
@@ -96,7 +96,9 @@ export function ChartAreaInteractive({
                 className="flex items-center justify-between border-b border-white/10 pb-3 text-sm last:border-0 last:pb-0"
               >
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono text-sm uppercase tracking-wider text-white">{event.action}</span>
+                  <span className="font-mono text-sm uppercase tracking-wider text-white">
+                    {event.action} {event.location ? `[${event.location}]` : ""}
+                  </span>
                   <span className="font-mono text-xs text-gray-300">
                     {event.element} <span className="text-gray-700">·</span> {event.user_id}
                   </span>

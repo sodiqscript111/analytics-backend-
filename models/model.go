@@ -9,6 +9,7 @@ type Event struct {
 	Element   string    `json:"element"`
 	Duration  float64   `json:"duration"`
 	Timestamp time.Time `json:"timestamp"`
+	Location  string    `json:"location,omitempty"`
 }
 
 type AggregatedEvent struct {

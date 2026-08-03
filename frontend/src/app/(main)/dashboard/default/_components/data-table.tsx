@@ -165,6 +165,7 @@ export function DataTable({
             <TableHeader>
               <TableRow className="border-white/10 hover:bg-white/5">
                 <TableHead className="w-[110px] text-xs font-mono uppercase tracking-widest text-gray-200">ID</TableHead>
+                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-200">Loc</TableHead>
                 <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-200">User</TableHead>
                 <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-200">Action</TableHead>
                 <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-200">Element</TableHead>
@@ -198,6 +199,9 @@ export function DataTable({
                   <TableRow key={`${event.id}-${index}`} className="border-white/10 hover:bg-white/5">
                     <TableCell className="font-mono text-xs text-gray-300">
                       {truncateId(event.id)}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-gray-400">
+                      {event.location ? `[${event.location}]` : "[-]"}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-white">{event.user_id}</TableCell>
                     <TableCell>
