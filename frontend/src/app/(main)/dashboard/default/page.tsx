@@ -21,34 +21,34 @@ import { ChartAreaInteractive } from "./_components/chart-area-interactive";
 import { DataTable } from "./_components/data-table";
 import { SectionCards } from "./_components/section-cards";
 
-function getMockEvents(count = 50): EventItem[] {
-  return Array.from({ length: count }).map((_, i) => ({
-    id: i + Date.now(),
-    user_id: `user_${Math.floor(Math.random() * 5) + 1}`,
-    action: ["click", "scroll", "hover", "submit", "navigate"][Math.floor(Math.random() * 5)],
-    element: ["button", "link", "form", "div", "input"][Math.floor(Math.random() * 5)],
-    location: ["US", "GB", "DE", "JP", "BR", "FR", "CA"][Math.floor(Math.random() * 7)],
-    duration: Math.floor(Math.random() * 100),
-    timestamp: new Date(Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000)).toISOString(),
-  })).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-}
-
 async function fetchAnalytics(signal?: AbortSignal): Promise<AnalyticsData | null> {
-  return {
-    action_counts: { click: 150, scroll: 120, hover: 200, submit: 30, navigate: 45 },
-    avg_duration: 45.2,
-    total_events: 545,
-    unique_users: 15,
-    processing_type: "mocked (no backend)",
-  };
+  try {
+    const res = await fetch(`${API_BASE}/analytics/sequential`, { signal });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
 }
 
 async function fetchRecentFeed(signal?: AbortSignal): Promise<EventItem[]> {
-  return getMockEvents(10);
+  try {
+    const res = await fetch(`${API_BASE}/events?limit=10`, { signal });
+    if (!res.ok) return [];
+    return await res.json();
+  } catch (e) {
+    return [];
+  }
 }
 
 async function fetchEvents(signal?: AbortSignal): Promise<EventItem[]> {
-  return getMockEvents(50);
+  try {
+    const res = await fetch(`${API_BASE}/events`, { signal });
+    if (!res.ok) return [];
+    return await res.json();
+  } catch (e) {
+    return [];
+  }
 }
 
 async function fetchSearchEvents(
@@ -56,13 +56,15 @@ async function fetchSearchEvents(
   cursor?: string,
   signal?: AbortSignal,
 ): Promise<SearchEventsResponse | null> {
-  const events = getMockEvents(20);
-  return {
-    items: events,
-    total: 245,
-    took_ms: 12,
-    source: "mocked",
-  };
+  try {
+    const params = buildSearchParams(filters);
+    if (cursor) params.append("cursor", cursor);
+    const res = await fetch(`${API_BASE}/search?${params.toString()}`, { signal });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
 }
 
 function RealtimeAnalyticsPage() {
@@ -205,8 +207,6 @@ function RealtimeAnalyticsPage() {
   }, [refreshAnalytics, refreshDefaultEvents]);
 
   React.useEffect(() => {
-    // Disabled EventSource for mock data
-    /*
     const es = new EventSource(`${API_BASE}/events/stream`);
 
     es.onmessage = (event) => {
@@ -238,7 +238,6 @@ function RealtimeAnalyticsPage() {
     return () => {
       es.close();
     };
-    */
   }, []);
 
   React.useEffect(() => {
