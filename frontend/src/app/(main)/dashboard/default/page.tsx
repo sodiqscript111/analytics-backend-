@@ -19,7 +19,6 @@ import {
 
 import { ChartAreaInteractive } from "./_components/chart-area-interactive";
 import { DataTable } from "./_components/data-table";
-import { SectionCards } from "./_components/section-cards";
 
 async function fetchAnalytics(signal?: AbortSignal): Promise<AnalyticsData | null> {
   try {
@@ -336,7 +335,6 @@ function RealtimeAnalyticsPage() {
       {/* Main Content Area */}
       <main className="flex-1 space-y-8 p-4 md:p-8">
 
-      <SectionCards analytics={analytics} />
       <ChartAreaInteractive analytics={analytics} recentFeed={recentFeed} />
       <DataTable
         data={tableRows}
