@@ -21,41 +21,33 @@ import { ChartAreaInteractive } from "./_components/chart-area-interactive";
 import { DataTable } from "./_components/data-table";
 import { SectionCards } from "./_components/section-cards";
 
+function getMockEvents(count = 50): EventItem[] {
+  return Array.from({ length: count }).map((_, i) => ({
+    id: i + Date.now(),
+    user_id: `user_${Math.floor(Math.random() * 5) + 1}`,
+    action: ["click", "scroll", "hover", "submit", "navigate"][Math.floor(Math.random() * 5)],
+    element: ["button", "link", "form", "div", "input"][Math.floor(Math.random() * 5)],
+    duration: Math.floor(Math.random() * 100),
+    timestamp: new Date(Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000)).toISOString(),
+  })).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+}
+
 async function fetchAnalytics(signal?: AbortSignal): Promise<AnalyticsData | null> {
-  try {
-    const res = await fetch(`${API_BASE}/analytics/timescaledb`, {
-      cache: "no-store",
-      signal,
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
+  return {
+    action_counts: { click: 150, scroll: 120, hover: 200, submit: 30, navigate: 45 },
+    avg_duration: 45.2,
+    total_events: 545,
+    unique_users: 15,
+    processing_type: "mocked (no backend)",
+  };
 }
 
 async function fetchRecentFeed(signal?: AbortSignal): Promise<EventItem[]> {
-  try {
-    const res = await fetch(`${API_BASE}/events/recent`, {
-      cache: "no-store",
-      signal,
-    });
-    if (!res.ok) return [];
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return getMockEvents(10);
 }
 
 async function fetchEvents(signal?: AbortSignal): Promise<EventItem[]> {
-  try {
-    const res = await fetch(`${API_BASE}/events`, { cache: "no-store", signal });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return data.events || [];
-  } catch {
-    return [];
-  }
+  return getMockEvents(50);
 }
 
 async function fetchSearchEvents(
@@ -63,17 +55,13 @@ async function fetchSearchEvents(
   cursor?: string,
   signal?: AbortSignal,
 ): Promise<SearchEventsResponse | null> {
-  try {
-    const params = buildSearchParams(filters, cursor);
-    const res = await fetch(`${API_BASE}/search/events?${params.toString()}`, {
-      cache: "no-store",
-      signal,
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
+  const events = getMockEvents(20);
+  return {
+    items: events,
+    total: 245,
+    took_ms: 12,
+    source: "mocked",
+  };
 }
 
 function RealtimeAnalyticsPage() {
@@ -216,6 +204,8 @@ function RealtimeAnalyticsPage() {
   }, [refreshAnalytics, refreshDefaultEvents]);
 
   React.useEffect(() => {
+    // Disabled EventSource for mock data
+    /*
     const es = new EventSource(`${API_BASE}/events/stream`);
 
     es.onmessage = (event) => {
@@ -247,6 +237,7 @@ function RealtimeAnalyticsPage() {
     return () => {
       es.close();
     };
+    */
   }, []);
 
   React.useEffect(() => {
@@ -309,7 +300,7 @@ function RealtimeAnalyticsPage() {
     : events;
 
   return (
-    <div className="@container/main flex flex-col min-h-screen bg-black text-white">
+    <div className="@container/main flex flex-col min-h-screen text-white" style={{ backgroundColor: "#3A3A3D" }}>
       {/* Header matching Pathwatch style */}
       <header className="border-b border-gray-800 px-4 py-6 md:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

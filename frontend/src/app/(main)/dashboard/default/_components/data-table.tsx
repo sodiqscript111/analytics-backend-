@@ -82,19 +82,19 @@ export function DataTable({
   onLoadMore,
 }: DataTableProps) {
   return (
-    <div className="group relative border border-gray-800 bg-black/30 p-6 transition-all hover:border-gray-600 hover:bg-white/5">
+    <div className="group relative border border-white/10 bg-black/20 p-4 transition-all hover:border-white/20">
       <div className="opacity-0 transition-opacity group-hover:opacity-100"><Brackets /></div>
       
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <h3 className="text-sm font-medium uppercase tracking-[0.1em] text-white">Event Log</h3>
-          <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500">
+          <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-300">
             {isSearchMode
               ? `${resultCount} results from ${sourceLabel}${searchTookMs ? ` in ${searchTookMs}ms` : ""}`
               : `${resultCount} recent events from ${sourceLabel}`}
           </p>
         </div>
-        <div className={`px-2 py-1 text-[10px] font-mono uppercase tracking-widest border ${isSearchMode ? "border-gray-400 text-white" : "border-gray-800 text-gray-500"}`}>
+        <div className={`px-2 py-1 text-[10px] font-mono uppercase tracking-widest border ${isSearchMode ? "border-gray-400 text-white" : "border-white/10 text-gray-300"}`}>
           {isSearchMode ? "Search mode" : "Default view"}
         </div>
       </div>
@@ -163,13 +163,13 @@ export function DataTable({
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="border-gray-800 hover:bg-white/5">
-                <TableHead className="w-[110px] text-xs font-mono uppercase tracking-widest text-gray-400">ID</TableHead>
-                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-400">User</TableHead>
-                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-400">Action</TableHead>
-                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-400">Element</TableHead>
-                <TableHead className="text-right text-xs font-mono uppercase tracking-widest text-gray-400">Duration</TableHead>
-                <TableHead className="text-right text-xs font-mono uppercase tracking-widest text-gray-400">Timestamp</TableHead>
+              <TableRow className="border-white/10 hover:bg-white/5">
+                <TableHead className="w-[110px] text-xs font-mono uppercase tracking-widest text-gray-200">ID</TableHead>
+                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-200">User</TableHead>
+                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-200">Action</TableHead>
+                <TableHead className="text-xs font-mono uppercase tracking-widest text-gray-200">Element</TableHead>
+                <TableHead className="text-right text-xs font-mono uppercase tracking-widest text-gray-200">Duration</TableHead>
+                <TableHead className="text-right text-xs font-mono uppercase tracking-widest text-gray-200">Timestamp</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -195,13 +195,13 @@ export function DataTable({
                 </TableRow>
               ) : (
                 data.map((event, index) => (
-                  <TableRow key={`${event.id}-${index}`} className="border-gray-800 hover:bg-white/5">
-                    <TableCell className="font-mono text-xs text-gray-500">
+                  <TableRow key={`${event.id}-${index}`} className="border-white/10 hover:bg-white/5">
+                    <TableCell className="font-mono text-xs text-gray-300">
                       {truncateId(event.id)}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-white">{event.user_id}</TableCell>
                     <TableCell>
-                      <div className="inline-block border border-gray-700 bg-black px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-gray-300">
+                      <div className="inline-block border border-white/10 bg-black px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-gray-300">
                         {event.action}
                       </div>
                     </TableCell>
@@ -209,7 +209,7 @@ export function DataTable({
                     <TableCell className="text-right font-mono text-xs tabular-nums text-white">
                       {event.duration?.toFixed(2)}ms
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs text-gray-500">
+                    <TableCell className="text-right font-mono text-xs text-gray-300">
                       {formatTimestamp(event.timestamp)}
                     </TableCell>
                   </TableRow>
