@@ -8,11 +8,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func GetAnalyticsClickHouse(c *gin.Context) {
+func GetAnalyticsTimescaleDB(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 
-	results, err := database.GetAnalyticsFromClickHouse(ctx)
+	results, err := database.GetAnalyticsFromTimescaleDB(ctx)
 	if err != nil {
 		c.JSON(500, gin.H{"error": err.Error()})
 		return
@@ -37,7 +37,7 @@ func GetAnalyticsClickHouse(c *gin.Context) {
 	response["action_counts"] = actionCounts
 	response["avg_duration"] = avgDuration
 	response["total_events"] = totalEvents
-	response["processing_type"] = "clickhouse"
+	response["processing_type"] = "timescaledb"
 
 	c.JSON(200, response)
 }

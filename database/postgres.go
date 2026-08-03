@@ -52,6 +52,10 @@ func Initdb(cfg config.PostgresConfig) {
 		log.Fatalf("Failed to migrate database: %v", err)
 	}
 
+	if err := db.Exec("SELECT create_hypertable('events', 'timestamp', migrate_data => true, if_not_exists => true);").Error; err != nil {
+		log.Printf("Note: create_hypertable failed (normal if already created or not running TimescaleDB): %v", err)
+	}
+
 	DB = db
 }
 
@@ -174,4 +178,30 @@ func FindEventsInBatches(batchSize int, fn func([]models.Event) error) error {
 		}).Error
 	observeDBOperation("postgres", "find_in_batches", "events", started, err)
 	return err
+}
+
+type TimescaleAnalytics struct {
+	Action      string  `gorm:"column:action"`
+	Count       uint64  `gorm:"column:count"`
+	AvgDuration float64 `gorm:"column:avg_duration"`
+}
+
+func GetAnalyticsFromTimescaleDB(ctx context.Context) ([]TimescaleAnalytics, error) {
+	started := time.Now()
+	var results []TimescaleAnalytics
+	query := `
+		SELECT 
+			action, 
+			count(*) as count, 
+			avg(duration) as avg_duration 
+		FROM events 
+		GROUP BY action
+		ORDER BY count DESC
+	`
+	if err := DB.WithContext(ctx).Raw(query).Scan(&results).Error; err != nil {
+		observeDBOperation("postgres", "select_analytics", "events", started, err)
+		return nil, err
+	}
+	observeDBOperation("postgres", "select_analytics", "events", started, nil)
+	return results, nil
 }

@@ -23,7 +23,7 @@ import { SectionCards } from "./_components/section-cards";
 
 async function fetchAnalytics(signal?: AbortSignal): Promise<AnalyticsData | null> {
   try {
-    const res = await fetch(`${API_BASE}/analytics/clickhouse`, {
+    const res = await fetch(`${API_BASE}/analytics/timescaledb`, {
       cache: "no-store",
       signal,
     });

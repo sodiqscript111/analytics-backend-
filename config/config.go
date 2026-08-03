@@ -11,7 +11,6 @@ type Config struct {
 	Server        ServerConfig        `yaml:"server"`
 	Redis         RedisConfig         `yaml:"redis"`
 	Postgres      PostgresConfig      `yaml:"postgres"`
-	ClickHouse    ClickHouseConfig    `yaml:"clickhouse"`
 	Elasticsearch ElasticsearchConfig `yaml:"elasticsearch"`
 }
 
@@ -45,13 +44,6 @@ type PostgresConfig struct {
 	Password string `yaml:"password"`
 	DBName   string `yaml:"dbname"`
 	SSLMode  string `yaml:"sslmode"`
-}
-
-type ClickHouseConfig struct {
-	Addr     []string `yaml:"addr"`
-	Database string   `yaml:"database"`
-	Username string   `yaml:"username"`
-	Password string   `yaml:"password"`
 }
 
 type ElasticsearchConfig struct {

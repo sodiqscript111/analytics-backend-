@@ -30,7 +30,7 @@ func main() {
 
 	database.InitRedis(cfg.Redis)
 	database.Initdb(cfg.Postgres)
-	database.InitClickHouse(cfg.ClickHouse)
+
 	if err := database.InitElasticsearch(cfg.Elasticsearch); err != nil {
 		log.Fatalf("Failed to initialize Elasticsearch: %v", err)
 	}
@@ -83,7 +83,7 @@ func main() {
 	router.GET("/events/recent", handlers.GetRecentFeed)
 	router.GET("/events/stream", handlers.GetEventsStream)
 	router.GET("/search/events", handlers.SearchEvents)
-	router.GET("/analytics/clickhouse", handlers.GetAnalyticsClickHouse)
+	router.GET("/analytics/timescaledb", handlers.GetAnalyticsTimescaleDB)
 	router.GET("/analytics/sequential", handlers.GetAnalyticsSequential)
 	router.GET("/analytics/mapreduce", handlers.GetAnalyticsMapReduce)
 

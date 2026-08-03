@@ -52,7 +52,7 @@ export function ChartAreaInteractive({
         <CardHeader>
           <CardTitle>Action Breakdown</CardTitle>
           <CardDescription>
-            Event count per action type from ClickHouse.
+            Event count per action type from TimescaleDB.
           </CardDescription>
         </CardHeader>
         <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">

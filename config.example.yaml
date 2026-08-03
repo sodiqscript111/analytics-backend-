@@ -24,13 +24,6 @@ postgres:
   dbname: "testing"
   sslmode: "disable"
 
-clickhouse:
-  addr:
-    - "localhost:9000"
-  database: "default"
-  username: "testing"
-  password: "testing"
-
 elasticsearch:
   addr: "http://localhost:9200"
   index: "events-search"

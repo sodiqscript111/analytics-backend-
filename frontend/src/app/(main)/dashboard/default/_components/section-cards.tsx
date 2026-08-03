@@ -114,7 +114,7 @@ export function SectionCards({ analytics }: SectionCardsProps) {
             Analytics engine type
           </div>
           <div className="text-muted-foreground">
-            Go + Redis + ClickHouse + Postgres + Elasticsearch
+            Go + Redis + TimescaleDB + Postgres + Elasticsearch
           </div>
         </CardFooter>
       </Card>

@@ -15,7 +15,7 @@ services:
       - app-network
 
   db:
-    image: postgres:15-alpine
+    image: timescale/timescaledb:latest-pg15
     container_name: db
     environment:
       POSTGRES_USER: postgres
@@ -80,7 +80,6 @@ services:
       - kafka
       - redis
       - db
-      - clickhouse
       - elasticsearch
     restart: on-failure
     networks:
@@ -101,26 +100,6 @@ services:
     restart: unless-stopped
     networks:
       - app-network
-
-  clickhouse:
-    image: clickhouse/clickhouse-server:latest
-    container_name: clickhouse
-    environment:
-      CLICKHOUSE_DB: "default"
-      CLICKHOUSE_USER: "testing"
-      CLICKHOUSE_PASSWORD: "testing"
-      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
-    ports:
-      - "8123:8123"
-      - "9000:9000"
-    volumes:
-      - clickhouse_data:/var/lib/clickhouse
-    networks:
-      - app-network
-    ulimits:
-      nofile:
-        soft: 262144
-        hard: 262144
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.17.3
@@ -167,7 +146,6 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
       - GF_SECURITY_ALLOW_EMBEDDING=true
@@ -189,18 +167,15 @@ services:
       - ./grafana/analytics-observability-dashboard.json:/var/lib/grafana/dashboards/analytics-observability-dashboard.json
     depends_on:
       - prometheus
-      - clickhouse
     networks:
       - app-network
 
 volumes:
   postgres_data:
   redis_data:
-  clickhouse_data:
   elasticsearch_data:
   prometheus_data:
   grafana_data:
-
 
 networks:
   app-network:
