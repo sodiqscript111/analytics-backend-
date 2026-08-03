@@ -1,143 +1,87 @@
-import {
-  DM_Sans,
-  Gabriela,
-  Geist,
-  Geist_Mono,
-  Great_Vibes,
-  Inter,
-  Manrope,
-  Nunito,
-  Outfit,
-  Plus_Jakarta_Sans,
-  Poppins,
-  Roboto,
-} from "next/font/google";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-});
-
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-roboto",
-});
-
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-});
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-poppins",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-});
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  variable: "--font-nunito",
-});
-
-const gabriela = Gabriela({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-gabriela",
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-});
-
-const greatVibes = Great_Vibes({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-great-vibes",
-});
-
-export const fontRegistry = {
+const fontDefinitions = {
   inter: {
     label: "Inter",
-    font: inter,
+    stack: '"Inter", "Segoe UI", system-ui, sans-serif',
   },
   roboto: {
     label: "Roboto",
-    font: roboto,
+    stack: '"Roboto", "Segoe UI", system-ui, sans-serif',
   },
   poppins: {
     label: "Poppins",
-    font: poppins,
+    stack: '"Poppins", "Segoe UI", system-ui, sans-serif',
   },
   geist: {
     label: "Geist",
-    font: geist,
+    stack: '"Segoe UI", system-ui, sans-serif',
   },
   geistMono: {
     label: "Geist Mono",
-    font: geistMono,
+    stack: '"Consolas", "SFMono-Regular", "Courier New", monospace',
   },
   jakarta: {
     label: "Plus Jakarta Sans",
-    font: jakarta,
+    stack: '"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif',
   },
   nunito: {
     label: "Nunito",
-    font: nunito,
+    stack: '"Nunito", "Segoe UI", system-ui, sans-serif',
   },
   gabriela: {
     label: "Gabriela",
-    font: gabriela,
+    stack: '"Gabriela", Georgia, serif',
   },
   outfit: {
     label: "Outfit",
-    font: outfit,
+    stack: '"Outfit", "Segoe UI", system-ui, sans-serif',
   },
   manrope: {
     label: "Manrope",
-    font: manrope,
+    stack: '"Manrope", "Segoe UI", system-ui, sans-serif',
   },
   dmSans: {
     label: "DM Sans",
-    font: dmSans,
+    stack: '"DM Sans", "Segoe UI", system-ui, sans-serif',
   },
   greatVibes: {
     label: "Great Vibes",
-    font: greatVibes,
+    stack: '"Segoe Script", "Brush Script MT", cursive',
   },
 } as const;
 
-export type FontKey = keyof typeof fontRegistry;
+export type FontKey = keyof typeof fontDefinitions;
 
-export const fontVars = (Object.values(fontRegistry) as Array<(typeof fontRegistry)[FontKey]>)
-  .map((f) => f.font.variable)
-  .join(" ");
+export const fontRegistry = Object.fromEntries(
+  Object.entries(fontDefinitions).map(([key, definition]) => [
+    key,
+    {
+      label: definition.label,
+      font: {
+        variable: "",
+        style: {
+          fontFamily: definition.stack,
+        },
+      },
+    },
+  ]),
+) as {
+  [K in FontKey]: {
+    label: (typeof fontDefinitions)[K]["label"];
+    font: {
+      variable: string;
+      style: {
+        fontFamily: (typeof fontDefinitions)[K]["stack"];
+      };
+    };
+  };
+};
+
+export const fontVars = "";
 
 export const fontOptions = (Object.entries(fontRegistry) as Array<[FontKey, (typeof fontRegistry)[FontKey]]>).map(
-  ([key, f]) => ({
+  ([key, font]) => ({
     key,
-    label: f.label,
-    variable: f.font.variable,
+    label: font.label,
+    variable: font.font.variable,
   }),
 );

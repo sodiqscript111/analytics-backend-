@@ -3,7 +3,7 @@
     "list": [
       {
         "builtIn": 1,
-        "datasource": "Grafana",
+        "datasource": { "type": "datasource", "uid": "grafana" },
         "enable": true,
         "hide": true,
         "iconColor": "rgba(0, 211, 255, 1)",
@@ -13,309 +13,670 @@
     ]
   },
   "editable": true,
-  "graphTooltip": 0,
+  "graphTooltip": 1,
   "panels": [
     {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "panels": [],
+      "title": "Quick Overview",
+      "type": "row"
+    },
+    {
       "datasource": "Prometheus",
+      "description": "Current event ingest rate per second",
       "fieldConfig": {
         "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green" },
+              { "color": "yellow", "value": 500 },
+              { "color": "red", "value": 1000 }
+            ]
+          },
           "unit": "ops"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 0
-      },
-      "id": 1,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
         }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 101,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "textMode": "auto"
       },
       "targets": [
         {
           "expr": "rate(analytics_events_received_total[5m])",
-          "legendFormat": "received",
-          "refId": "A"
-        },
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "title": "Ingest Rate",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "Current event processing rate per second",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green" }
+            ]
+          },
+          "unit": "ops"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "id": 102,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "textMode": "auto"
+      },
+      "targets": [
         {
           "expr": "rate(analytics_events_processed_total[5m])",
-          "legendFormat": "processed",
-          "refId": "B"
-        },
-        {
-          "expr": "rate(analytics_search_events_indexed_total[5m])",
-          "legendFormat": "indexed",
-          "refId": "C"
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true
         }
+      ],
+      "title": "Process Rate",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "Total pending messages across all consumer groups",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "rgba(50, 172, 45, 0.97)" },
+              { "color": "rgba(237, 129, 40, 0.89)", "value": 1000 },
+              { "color": "rgba(245, 54, 54, 0.9)", "value": 5000 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "id": 103,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "max(analytics_stream_backlog{stream=\"events:index\",group=\"event-indexers\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "title": "Index Backlog",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "Go process heap allocation",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "rgba(50, 172, 45, 0.97)" },
+              { "color": "rgba(237, 129, 40, 0.89)", "value": 268435456 },
+              { "color": "rgba(245, 54, 54, 0.9)", "value": 536870912 }
+            ]
+          },
+          "unit": "decbytes"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "id": 104,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "go_memstats_heap_alloc_bytes{job=\"analytics-backend\"}",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "title": "Heap Used",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "Active aggregator and indexer worker goroutines",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "rgba(245, 54, 54, 0.9)" },
+              { "color": "rgba(237, 129, 40, 0.89)", "value": 1 },
+              { "color": "rgba(50, 172, 45, 0.97)", "value": 2 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "id": 105,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "sum(analytics_active_workers)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "title": "Active Workers",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "P95 HTTP request latency across all endpoints",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "rgba(50, 172, 45, 0.97)" },
+              { "color": "rgba(237, 129, 40, 0.89)", "value": 0.5 },
+              { "color": "rgba(245, 54, 54, 0.9)", "value": 1 }
+            ]
+          },
+          "unit": "s"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "id": 106,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(analytics_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "title": "P95 Latency",
+      "type": "stat"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 200,
+      "panels": [],
+      "title": "Event Pipeline",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "Rates of events received via HTTP, processed by aggregator workers, and indexed into Elasticsearch",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": true,
+            "gradientMode": "opacity"
+          },
+          "unit": "ops"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "received" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "processed" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#FADE2A", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "indexed" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#5794F2", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "id": 1,
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        { "expr": "rate(analytics_events_received_total[5m])", "legendFormat": "received", "refId": "A" },
+        { "expr": "rate(analytics_events_processed_total[5m])", "legendFormat": "processed", "refId": "B" },
+        { "expr": "rate(analytics_search_events_indexed_total[5m])", "legendFormat": "indexed", "refId": "C" }
       ],
       "title": "Event Throughput",
       "type": "timeseries"
     },
     {
       "datasource": "Prometheus",
+      "description": "Count of failed operations per type over the last 15 minutes including ingestion, ClickHouse writes, and search indexing",
       "fieldConfig": {
         "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 50,
+            "lineWidth": 1,
+            "gradientMode": "scheme",
+            "stacking": { "mode": "normal" }
+          },
+          "color": { "mode": "palette-classic" },
           "unit": "short"
-        },
-        "overrides": []
+        }
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 0
-      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
       "id": 2,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["sum", "lastNotNull"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
       },
       "targets": [
-        {
-          "expr": "increase(analytics_events_failed_total[15m])",
-          "legendFormat": "{{operation}}",
-          "refId": "A"
-        },
-        {
-          "expr": "increase(analytics_search_index_failures_total[15m])",
-          "legendFormat": "index {{stage}}",
-          "refId": "B"
-        },
-        {
-          "expr": "increase(analytics_db_operation_failures_total[15m])",
-          "legendFormat": "{{backend}} {{operation}} {{target}}",
-          "refId": "C"
-        }
+        { "expr": "increase(analytics_events_failed_total[15m])", "legendFormat": "{{operation}}", "refId": "A" },
+        { "expr": "increase(analytics_search_index_failures_total[15m])", "legendFormat": "index {{stage}}", "refId": "B" },
+        { "expr": "increase(analytics_db_operation_failures_total[15m])", "legendFormat": "{{backend}} {{operation}} {{target}}", "refId": "C" }
       ],
-      "title": "Failures (15m)",
+      "title": "Failures (15m window)",
       "type": "timeseries"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 },
+      "id": 300,
+      "panels": [],
+      "title": "Workers & Queues",
+      "type": "row"
     },
     {
       "datasource": "Prometheus",
+      "description": "Number of active aggregator and indexer goroutines. A drop here directly causes backlog buildup.",
       "fieldConfig": {
         "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 20, "lineWidth": 2, "spanNulls": true, "gradientMode": "opacity" },
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "aggregator" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "indexer" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#5794F2", "mode": "fixed" } }]
+          }
+        ]
       },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 8
-      },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 15 },
       "id": 3,
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi" }
       },
       "targets": [
-        {
-          "expr": "analytics_active_workers",
-          "legendFormat": "{{worker_type}}",
-          "refId": "A"
-        }
+        { "expr": "analytics_active_workers", "legendFormat": "{{worker_type}}", "refId": "A" }
       ],
       "title": "Active Workers",
       "type": "timeseries"
     },
     {
       "datasource": "Prometheus",
+      "description": "Pending messages in each Redis consumer group. Rising backlog means consumers cannot keep up with producers.",
       "fieldConfig": {
         "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 25, "lineWidth": 2, "spanNulls": true, "gradientMode": "opacity",
+            "thresholdsStyle": { "mode": "area" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "transparent" },
+              { "color": "rgba(245, 54, 54, 0.15)", "value": 5000 }
+            ]
+          },
           "unit": "short"
-        },
-        "overrides": []
+        }
       },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 8
-      },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 15 },
       "id": 4,
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi" }
       },
       "targets": [
-        {
-          "expr": "analytics_stream_backlog",
-          "legendFormat": "{{stream}} {{group}}",
-          "refId": "A"
-        }
+        { "expr": "analytics_stream_backlog", "legendFormat": "{{stream}} {{group}}", "refId": "A" }
       ],
       "title": "Stream Backlog",
       "type": "timeseries"
     },
     {
       "datasource": "Prometheus",
+      "description": "Per-consumer pending message distribution showing load balance across worker instances",
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 8
-      },
-      "id": 5,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "spanNulls": true, "gradientMode": "opacity" },
+          "unit": "short",
+          "color": { "mode": "palette-classic" }
         }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 15 },
+      "id": 8,
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull"] },
+        "tooltip": { "mode": "multi" }
       },
       "targets": [
-        {
-          "expr": "histogram_quantile(0.95, sum by (le, endpoint) (rate(analytics_http_request_duration_seconds_bucket[5m])))",
-          "legendFormat": "{{endpoint}}",
-          "refId": "A"
-        },
-        {
-          "expr": "histogram_quantile(0.95, sum by (le, source, status) (rate(analytics_search_query_duration_seconds_bucket[5m])))",
-          "legendFormat": "search {{source}} {{status}}",
-          "refId": "B"
+        { "expr": "analytics_stream_consumer_pending", "legendFormat": "{{stream}} {{consumer}}", "refId": "A" }
+      ],
+      "title": "Per-Consumer Pending",
+      "type": "timeseries"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 23 },
+      "id": 400,
+      "panels": [],
+      "title": "Latency & Data Stores",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "95th percentile HTTP request latency per endpoint. Values above 1s trigger the AnalyticsHighP95APILatency alert.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "spanNulls": true, "gradientMode": "opacity",
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "transparent" },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "unit": "s",
+          "color": { "mode": "palette-classic" }
         }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 24 },
+      "id": 5,
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, endpoint) (rate(analytics_http_request_duration_seconds_bucket[5m])))", "legendFormat": "{{endpoint}}", "refId": "A" },
+        { "expr": "histogram_quantile(0.95, sum by (le, source, status) (rate(analytics_search_query_duration_seconds_bucket[5m])))", "legendFormat": "search {{source}} {{status}}", "refId": "B" }
       ],
       "title": "P95 API Latency",
       "type": "timeseries"
     },
     {
       "datasource": "Prometheus",
+      "description": "95th percentile query duration for PostgreSQL, ClickHouse, Redis, and Elasticsearch operations",
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "spanNulls": true, "gradientMode": "opacity" },
+          "unit": "s",
+          "color": { "mode": "palette-classic" }
+        }
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 16
-      },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 24 },
       "id": 6,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        }
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["mean", "max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
       },
       "targets": [
-        {
-          "expr": "histogram_quantile(0.95, sum by (le, backend, operation, target) (rate(analytics_db_query_duration_seconds_bucket[5m])))",
-          "legendFormat": "{{backend}} {{operation}} {{target}}",
-          "refId": "A"
-        }
+        { "expr": "histogram_quantile(0.95, sum by (le, backend, operation, target) (rate(analytics_db_query_duration_seconds_bucket[5m])))", "legendFormat": "{{backend}} {{operation}} {{target}}", "refId": "A" }
       ],
       "title": "P95 Data Store Latency",
       "type": "timeseries"
     },
     {
       "datasource": "Prometheus",
+      "description": "Open, in-use, and idle connection counts for PostgreSQL and Redis connection pools, plus active SSE subscribers",
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "spanNulls": true, "gradientMode": "opacity" },
+          "unit": "short",
+          "color": { "mode": "palette-classic" }
+        }
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 16
-      },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 24 },
       "id": 7,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        }
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull"] },
+        "tooltip": { "mode": "multi" }
       },
       "targets": [
-        {
-          "expr": "analytics_db_connections",
-          "legendFormat": "{{backend}} {{state}}",
-          "refId": "A"
-        },
-        {
-          "expr": "analytics_sse_subscribers",
-          "legendFormat": "sse subscribers",
-          "refId": "B"
-        }
+        { "expr": "analytics_db_connections", "legendFormat": "{{backend}} {{state}}", "refId": "A" },
+        { "expr": "analytics_sse_subscribers", "legendFormat": "sse subscribers", "refId": "B" }
       ],
-      "title": "Connection and Subscriber Health",
+      "title": "Connections & Subscribers",
+      "type": "timeseries"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 32 },
+      "id": 500,
+      "panels": [],
+      "title": "🔮  Predictive Forecasts",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "Current Go heap allocation vs linear forecast 15 minutes into the future, plus demo-retained bytes. If the forecast line crosses 512 MiB the AnalyticsHeapForecastHigh alert fires.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "spanNulls": true, "gradientMode": "opacity",
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "transparent" },
+              { "color": "red", "value": 536870912 }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "current heap" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "heap in 15m" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "#FF9830", "mode": "fixed" } },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "demo retained bytes" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "#F2495C", "mode": "fixed" } },
+              { "id": "custom.fillOpacity", "value": 30 }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 33 },
+      "id": 9,
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        { "expr": "go_memstats_heap_alloc_bytes{job=\"analytics-backend\"}", "legendFormat": "current heap", "refId": "A" },
+        { "expr": "predict_linear(go_memstats_heap_alloc_bytes{job=\"analytics-backend\"}[10m], 15 * 60)", "legendFormat": "heap in 15m", "refId": "B" },
+        { "expr": "analytics_demo_memory_leak_bytes", "legendFormat": "demo retained bytes", "refId": "C" }
+      ],
+      "title": "🧠  Heap Growth & Forecast",
       "type": "timeseries"
     },
     {
       "datasource": "Prometheus",
+      "description": "Current stream backlog vs linear forecast 15 minutes ahead. If the forecast crosses 5000 while current is already above 1000 and ingest outpaces indexing, the AnalyticsBacklogForecastHigh alert fires.",
       "fieldConfig": {
         "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "spanNulls": true, "gradientMode": "opacity",
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "transparent" },
+              { "color": "red", "value": 5000 }
+            ]
+          },
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^current.*" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#73BF69", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^projected.*" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "#FF9830", "mode": "fixed" } },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }
+            ]
+          }
+        ]
       },
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 24
-      },
-      "id": 8,
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 33 },
+      "id": 10,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        }
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
       },
       "targets": [
+        { "expr": "analytics_stream_backlog", "legendFormat": "current {{stream}} {{group}}", "refId": "A" },
+        { "expr": "predict_linear(analytics_stream_backlog[10m], 15 * 60)", "legendFormat": "projected {{stream}} {{group}} in 15m", "refId": "B" }
+      ],
+      "title": "📈  Backlog Forecast",
+      "type": "timeseries"
+    },
+
+    {
+      "collapsed": true,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 42 },
+      "id": 600,
+      "panels": [
         {
-          "expr": "analytics_stream_consumer_pending",
-          "legendFormat": "{{stream}} {{consumer}}",
-          "refId": "A"
+          "datasource": "Prometheus",
+          "description": "Which demo scenario is currently active, which worker types are paused, and whether the indexer fault is enabled",
+          "fieldConfig": {
+            "defaults": {
+              "custom": { "drawStyle": "line", "fillOpacity": 20, "lineWidth": 1, "spanNulls": true },
+              "unit": "short",
+              "color": { "mode": "palette-classic" }
+            }
+          },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 43 },
+          "id": 11,
+          "options": {
+            "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull"] },
+            "tooltip": { "mode": "multi" }
+          },
+          "targets": [
+            { "expr": "analytics_demo_scenario_active", "legendFormat": "scenario {{scenario}}", "refId": "A" },
+            { "expr": "analytics_demo_paused_workers", "legendFormat": "paused {{worker_type}}", "refId": "B" },
+            { "expr": "analytics_demo_fault_config{fault=\"indexer_force_error\"}", "legendFormat": "indexer fault enabled", "refId": "C" }
+          ],
+          "title": "Demo Scenario State",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "Prometheus",
+          "description": "Load runner status: whether active, target RPS, and last scenario transition timestamp",
+          "fieldConfig": {
+            "defaults": {
+              "custom": { "drawStyle": "line", "fillOpacity": 20, "lineWidth": 1, "spanNulls": true },
+              "unit": "short",
+              "color": { "mode": "palette-classic" }
+            }
+          },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 43 },
+          "id": 12,
+          "options": {
+            "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull"] },
+            "tooltip": { "mode": "multi" }
+          },
+          "targets": [
+            { "expr": "analytics_demo_runner_active", "legendFormat": "runner active", "refId": "A" },
+            { "expr": "analytics_demo_runner_target_rps", "legendFormat": "target rps", "refId": "B" },
+            { "expr": "analytics_demo_last_transition_unix", "legendFormat": "last transition", "refId": "C" }
+          ],
+          "title": "Runner & Transition State",
+          "type": "timeseries"
         }
       ],
-      "title": "Per-Consumer Pending Messages",
-      "type": "timeseries"
+      "title": "🎛️  Demo Controls (expand during demo)",
+      "type": "row"
     }
   ],
-  "refresh": "10s",
+  "refresh": "5s",
   "schemaVersion": 39,
   "style": "dark",
-  "tags": [
-    "analytics",
-    "observability"
-  ],
-  "templating": {
-    "list": []
-  },
-  "time": {
-    "from": "now-6h",
-    "to": "now"
-  },
+  "tags": ["analytics", "observability", "prediction"],
+  "templating": { "list": [] },
+  "time": { "from": "now-30m", "to": "now" },
   "timezone": "",
   "title": "Analytics Observability",
   "uid": "analytics-observability",
-  "version": 1
+  "version": 2
 }

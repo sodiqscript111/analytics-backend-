@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"analytics-backend/database"
+
 	"github.com/gin-gonic/gin"
 )
 

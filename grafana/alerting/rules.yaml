@@ -1,0 +1,298 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: analytics-demo-alerts
+    folder: Analytics Demo
+    interval: 30s
+    rules:
+      - uid: analytics-backlog-forecast
+        title: AnalyticsBacklogForecastHigh
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: (max(predict_linear(analytics_stream_backlog{stream="events:index",group="event-indexers"}[3m], 15 * 60)) > bool 5000) * (max(analytics_stream_backlog{stream="events:index",group="event-indexers"}) > bool 1000) * (sum(rate(analytics_events_processed_total[5m])) > bool sum(rate(analytics_search_events_indexed_total[5m])))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - A
+                  reducer:
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: predict_linear(analytics_stream_backlog{stream="events:index",group="event-indexers"}[3m], 15 * 60)
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+          - refId: D
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: analytics_stream_backlog{stream="events:index",group="event-indexers"}
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: E
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: (5000 - max(analytics_stream_backlog{stream="events:index",group="event-indexers"})) / max(deriv(analytics_stream_backlog{stream="events:index",group="event-indexers"}[3m])) / 60
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: E
+        for: 30s
+        annotations:
+          summary: "Prediction Warning: Index backlog will reach 5000 in {{ printf \"%.1f\" $values.E.Value }} min!"
+          description: "ATTENTION: The current queue is at {{ printf \"%.0f\" $values.D.Value }} messages. However, based on the current steep trajectory, our predictive model calculates the events:index backlog will hit the safety limit of 5000 in exactly {{ printf \"%.1f\" $values.E.Value }} minutes."
+          dashboard: http://localhost:3000/d/analytics-observability/analytics-observability
+        labels:
+          severity: warning
+          scenario: queue-buildup
+        noDataState: NoData
+        execErrState: Error
+        isPaused: false
+
+      - uid: analytics-backlog-threshold
+        title: AnalyticsHighIndexBacklog
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: max(analytics_stream_backlog{stream="events:index",group="event-indexers"}) > bool 5000
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - A
+                  reducer:
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: analytics_stream_backlog{stream="events:index",group="event-indexers"}
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+        for: 30s
+        annotations:
+          summary: "CRITICAL: Index backlog is {{ printf \"%.0f\" $values.C.Value }} (Threshold: 5000)"
+          description: "The system is actively overloaded! The events:index consumer backlog consists of {{ printf \"%.0f\" $values.C.Value }} pending messages and growing. Immediate action required to restore throughput."
+          dashboard: http://localhost:3000/d/analytics-observability/analytics-observability
+        labels:
+          severity: critical
+          scenario: queue-buildup
+        noDataState: NoData
+        execErrState: Error
+        isPaused: false
+
+      - uid: analytics-heap-forecast
+        title: AnalyticsHeapForecastHigh
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: predict_linear(go_memstats_heap_alloc_bytes{job="analytics-backend"}[3m], 15 * 60) > bool 536870912
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - A
+                  reducer:
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+        for: 1m
+        annotations:
+          summary: Heap usage is projected to reach threshold soon
+          description: A suspected memory leak has been detected. The backend heap usage is projected to exceed 512MB within the next 15 minutes.
+          dashboard: http://localhost:3000/d/analytics-observability/analytics-observability
+        labels:
+          severity: warning
+          scenario: memory-leak
+        noDataState: NoData
+        execErrState: Error
+        isPaused: false
+
+      - uid: analytics-worker-down
+        title: AnalyticsNoActiveWorkers
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: sum(analytics_active_workers{worker_type="aggregator"}) < bool 1
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - A
+                  reducer:
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+        for: 2m
+        annotations:
+          summary: No active aggregator workers detected
+          description: Aggregator workers are no longer reporting as active.
+          dashboard: http://localhost:3000/d/analytics-observability/analytics-observability
+        labels:
+          severity: critical
+          scenario: worker-failure
+        noDataState: NoData
+        execErrState: Error
+        isPaused: false

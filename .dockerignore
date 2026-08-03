@@ -27,6 +27,23 @@ README.md
 .env
 .env.local
 
+# Local build caches and binaries
+.gocache/
+.gotmp/
+main.exe
+*.exe
+
+# Frontend artifacts are not needed for backend image builds
+frontend/.next/
+frontend/node_modules/
+frontend/out/
+
+# If frontend is run separately, exclude it entirely from backend builds
+frontend/
+
+# Local logs
+*.log
+
 # Test results
 *_results.txt
 results_*.bin

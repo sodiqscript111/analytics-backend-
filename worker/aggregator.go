@@ -80,17 +80,33 @@ func (s *DefaultEventStore) PublishEvent(ctx context.Context, data []byte) error
 	return database.PublishEvent(ctx, data)
 }
 
-func StartAggregatorWorker(workerName string, store EventStore) {
+func StartAggregatorWorker(ctx context.Context, control *LoopControl, workerName string, store EventStore) {
 	log.Printf("Starting aggregator worker %s...", workerName)
 	metrics.ActiveWorkers.WithLabelValues("aggregator").Inc()
 	defer metrics.ActiveWorkers.WithLabelValues("aggregator").Dec()
 
 	for {
+		if err := ctx.Err(); err != nil {
+			log.Printf("Aggregator worker %s exiting: %v", workerName, err)
+			return
+		}
+		if err := control.WaitIfPaused(ctx); err != nil {
+			log.Printf("Aggregator worker %s stopped while paused: %v", workerName, err)
+			return
+		}
+
 		metrics.WorkerIterations.WithLabelValues("aggregator").Inc()
 		if err := processAggregatedBatch(store); err != nil {
+			if err := ctx.Err(); err != nil {
+				log.Printf("Aggregator worker %s stopping after batch error: %v", workerName, err)
+				return
+			}
 			metrics.EventsFailed.WithLabelValues("aggregation").Inc()
 			log.Printf("Error processing aggregated batch: %v", err)
-			time.Sleep(1 * time.Second)
+			if err := sleepContext(ctx, time.Second); err != nil {
+				log.Printf("Aggregator worker %s stopping during backoff: %v", workerName, err)
+				return
+			}
 			continue
 		}
 	}

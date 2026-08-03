@@ -2,6 +2,8 @@
 .terraform/
 .gocache/
 .gotmp/
+.env
+.env.local
 *.exe
 *.log
 *.txt

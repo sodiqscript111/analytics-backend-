@@ -3,10 +3,10 @@ package main
 import (
 	"analytics-backend/config"
 	"analytics-backend/database"
+	"analytics-backend/demo"
 	"analytics-backend/handlers"
 	"analytics-backend/metrics"
 	"analytics-backend/utils"
-	"analytics-backend/worker"
 	"context"
 	"fmt"
 	"log"
@@ -45,20 +45,20 @@ func main() {
 	log.Println("Consumer group created successfully")
 	go database.StartMetricsCollector(ctx)
 
-	log.Println("Starting 4 background workers...")
-	for i := 0; i < 4; i++ {
-		workerName := fmt.Sprintf("worker-%d", i+1)
-		eventStore := &worker.DefaultEventStore{Consumer: workerName}
-		go worker.StartAggregatorWorker(workerName, eventStore)
-	}
-	log.Println("Starting 2 search indexer workers...")
-	for i := 0; i < 2; i++ {
-		workerName := fmt.Sprintf("indexer-%d", i+1)
-		indexStore := &worker.DefaultIndexStore{Consumer: workerName}
-		go worker.StartSearchIndexerWorker(workerName, indexStore)
-	}
+	log.Println("Starting demo-aware worker supervisor...")
+	workerSupervisor := demo.NewWorkerSupervisor(4, 2)
+	workerSupervisor.StartDefaults()
+	demo.Init(cfg.Server.Demo, workerSupervisor)
 
 	router := gin.Default()
+
+	// Enforce max JSON payload size if configured
+	if cfg.Server.MaxJSONSizeMB > 0 {
+		router.Use(func(c *gin.Context) {
+			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, int64(cfg.Server.MaxJSONSizeMB)*1024*1024)
+			c.Next()
+		})
+	}
 
 	router.Use(func(c *gin.Context) {
 		c.Header("Access-Control-Allow-Origin", "*")
@@ -76,6 +76,7 @@ func main() {
 	router.MaxMultipartMemory = 32 << 20
 
 	router.GET("/metrics", gin.WrapH(promhttp.Handler()))
+	handlers.RegisterDemoRoutes(router, cfg.Server.Demo)
 
 	router.POST("/event", handlers.GetEvent)
 	router.GET("/events", handlers.FetchEvents)
@@ -86,8 +87,9 @@ func main() {
 	router.GET("/analytics/sequential", handlers.GetAnalyticsSequential)
 	router.GET("/analytics/mapreduce", handlers.GetAnalyticsMapReduce)
 
+	addr := fmt.Sprintf(":%d", cfg.Server.Port)
 	srv := &http.Server{
-		Addr:           ":8080",
+		Addr:           addr,
 		Handler:        router,
 		ReadTimeout:    10 * time.Second,
 		WriteTimeout:   10 * time.Second,
@@ -96,7 +98,7 @@ func main() {
 	}
 
 	go func() {
-		log.Println("Server starting on :8080")
+		log.Printf("Server starting on %s", addr)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("Server failed to start: %v", err)
 		}

@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"sync"
 	"time"
 
 	"gorm.io/driver/postgres"
@@ -13,6 +14,13 @@ import (
 )
 
 var DB *gorm.DB
+
+var eventSlicePool = sync.Pool{
+	New: func() interface{} {
+		s := make([]models.Event, 0, 100)
+		return &s
+	},
+}
 
 func Initdb(cfg config.PostgresConfig) {
 	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%d sslmode=%s",
@@ -148,17 +156,21 @@ func FindEventsInBatches(batchSize int, fn func([]models.Event) error) error {
 		batchSize = 100
 	}
 
-	var events []models.Event
+	eventsPtr := eventSlicePool.Get().(*[]models.Event)
+	defer func() {
+		*eventsPtr = (*eventsPtr)[:0]
+		eventSlicePool.Put(eventsPtr)
+	}()
 
 	started := time.Now()
 	err := DB.
 		Model(&models.Event{}).
 		Order("timestamp asc").
-		FindInBatches(&events, batchSize, func(tx *gorm.DB, batch int) error {
-			if len(events) == 0 {
+		FindInBatches(eventsPtr, batchSize, func(tx *gorm.DB, batch int) error {
+			if len(*eventsPtr) == 0 {
 				return nil
 			}
-			return fn(append([]models.Event(nil), events...))
+			return fn(append([]models.Event(nil), *eventsPtr...))
 		}).Error
 	observeDBOperation("postgres", "find_in_batches", "events", started, err)
 	return err

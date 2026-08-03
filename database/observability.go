@@ -94,11 +94,24 @@ func collectStreamMetrics(ctx context.Context) {
 			log.Printf("Failed to collect stream length for %s: %v", stream.stream, err)
 		}
 
-		pending, err := Rdb.XPending(ctx, stream.stream, stream.group).Result()
+		groups, err := Rdb.XInfoGroups(ctx, stream.stream).Result()
+		backlogSet := false
 		if err == nil {
-			metrics.StreamBacklog.WithLabelValues(stream.stream, stream.group).Set(float64(pending.Count))
-		} else {
-			log.Printf("Failed to collect stream backlog for %s/%s: %v", stream.stream, stream.group, err)
+			for _, group := range groups {
+				if group.Name == stream.group {
+					metrics.StreamBacklog.WithLabelValues(stream.stream, stream.group).Set(float64(group.Lag))
+					backlogSet = true
+					break
+				}
+			}
+		}
+		if !backlogSet {
+			length, lenErr := Rdb.XLen(ctx, stream.stream).Result()
+			if lenErr == nil {
+				metrics.StreamBacklog.WithLabelValues(stream.stream, stream.group).Set(float64(length))
+			} else {
+				log.Printf("Failed to collect stream backlog for %s/%s: group not found and len failed", stream.stream, stream.group)
+			}
 		}
 
 		consumers, err := Rdb.XInfoConsumers(ctx, stream.stream, stream.group).Result()

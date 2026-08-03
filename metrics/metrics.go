@@ -138,4 +138,59 @@ var (
 		Name: "analytics_worker_iterations_total",
 		Help: "Total number of worker loop iterations by type",
 	}, []string{"worker_type"})
+
+	DemoFaultConfig = promauto.NewGaugeVec(prometheus.GaugeOpts{
+		Name: "analytics_demo_fault_config",
+		Help: "Current demo fault configuration values",
+	}, []string{"fault"})
+
+	DemoFaultTriggers = promauto.NewCounterVec(prometheus.CounterOpts{
+		Name: "analytics_demo_fault_triggers_total",
+		Help: "Number of demo faults triggered during requests",
+	}, []string{"fault"})
+
+	DemoMemoryLeakActive = promauto.NewGauge(prometheus.GaugeOpts{
+		Name: "analytics_demo_memory_leak_active",
+		Help: "Whether the demo memory leak is active",
+	})
+
+	DemoMemoryLeakBytes = promauto.NewGauge(prometheus.GaugeOpts{
+		Name: "analytics_demo_memory_leak_bytes",
+		Help: "Bytes retained by the demo memory leak simulator",
+	})
+
+	DemoScenarioActive = promauto.NewGaugeVec(prometheus.GaugeOpts{
+		Name: "analytics_demo_scenario_active",
+		Help: "Whether a named demo scenario is currently active",
+	}, []string{"scenario"})
+
+	DemoScenarioPhase = promauto.NewGaugeVec(prometheus.GaugeOpts{
+		Name: "analytics_demo_scenario_phase",
+		Help: "Whether a named demo scenario is currently in a specific phase",
+	}, []string{"scenario", "phase"})
+
+	DemoScenarioTransitions = promauto.NewCounterVec(prometheus.CounterOpts{
+		Name: "analytics_demo_scenario_transitions_total",
+		Help: "Number of demo scenario state transitions",
+	}, []string{"scenario", "action"})
+
+	DemoRunnerActive = promauto.NewGauge(prometheus.GaugeOpts{
+		Name: "analytics_demo_runner_active",
+		Help: "Whether the demo load runner is currently active",
+	})
+
+	DemoRunnerTargetRPS = promauto.NewGauge(prometheus.GaugeOpts{
+		Name: "analytics_demo_runner_target_rps",
+		Help: "Approximate target requests per second for the active demo runner preset",
+	})
+
+	DemoPausedWorkers = promauto.NewGaugeVec(prometheus.GaugeOpts{
+		Name: "analytics_demo_paused_workers",
+		Help: "Whether a worker type is currently paused by the demo supervisor",
+	}, []string{"worker_type"})
+
+	DemoLastTransitionUnix = promauto.NewGauge(prometheus.GaugeOpts{
+		Name: "analytics_demo_last_transition_unix",
+		Help: "Unix timestamp of the last demo scenario transition",
+	})
 )

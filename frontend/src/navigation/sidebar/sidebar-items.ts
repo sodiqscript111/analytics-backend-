@@ -64,10 +64,9 @@ export const sidebarItems: NavGroup[] = [
         icon: Banknote,
       },
       {
-        title: "Analytics",
+        title: "Demo Lab",
         url: "/dashboard/coming-soon",
         icon: Gauge,
-        comingSoon: true,
       },
       {
         title: "E-commerce",

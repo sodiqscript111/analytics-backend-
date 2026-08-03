@@ -4,6 +4,7 @@ import (
 	"analytics-backend/database"
 	"analytics-backend/metrics"
 	"analytics-backend/models"
+	"context"
 	"log"
 	"strconv"
 	"time"
@@ -11,9 +12,11 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+type IndexBatchHook func() error
+
 type IndexStore interface {
 	ReadIndexJobs() ([]redis.XMessage, error)
-	BulkIndexEvents(events []models.Event) error
+	BulkIndexEvents(ctx context.Context, events []models.Event) error
 	AckIndexJobs(ids ...string) error
 }
 
@@ -25,32 +28,52 @@ func (s *DefaultIndexStore) ReadIndexJobs() ([]redis.XMessage, error) {
 	return database.ReadIndexJobsFromGroup(s.Consumer)
 }
 
-func (s *DefaultIndexStore) BulkIndexEvents(events []models.Event) error {
-	return database.BulkIndexEvents(database.Ctx, events)
+func (s *DefaultIndexStore) BulkIndexEvents(ctx context.Context, events []models.Event) error {
+	return database.BulkIndexEvents(ctx, events)
 }
 
 func (s *DefaultIndexStore) AckIndexJobs(ids ...string) error {
 	return database.AckIndexJobs(ids...)
 }
 
-func StartSearchIndexerWorker(workerName string, store IndexStore) {
+func StartSearchIndexerWorker(ctx context.Context, control *LoopControl, workerName string, store IndexStore, hook IndexBatchHook) {
 	log.Printf("Starting search indexer worker %s...", workerName)
 	metrics.ActiveWorkers.WithLabelValues("indexer").Inc()
 	defer metrics.ActiveWorkers.WithLabelValues("indexer").Dec()
 
 	for {
+		if err := ctx.Err(); err != nil {
+			log.Printf("Search indexer worker %s exiting: %v", workerName, err)
+			return
+		}
+		if err := control.WaitIfPaused(ctx); err != nil {
+			log.Printf("Search indexer worker %s stopped while paused: %v", workerName, err)
+			return
+		}
+
 		metrics.WorkerIterations.WithLabelValues("indexer").Inc()
-		if err := processIndexBatch(store); err != nil {
+		if err := processIndexBatch(ctx, store, hook); err != nil {
+			if err := ctx.Err(); err != nil {
+				log.Printf("Search indexer worker %s stopping after batch error: %v", workerName, err)
+				return
+			}
 			metrics.SearchIndexFailures.WithLabelValues("batch").Inc()
 			log.Printf("Error processing index batch for %s: %v", workerName, err)
-			time.Sleep(time.Second)
+			if err := sleepContext(ctx, time.Second); err != nil {
+				log.Printf("Search indexer worker %s stopping during backoff: %v", workerName, err)
+				return
+			}
 			continue
 		}
 	}
 }
 
-func processIndexBatch(store IndexStore) error {
+func processIndexBatch(ctx context.Context, store IndexStore, hooks ...IndexBatchHook) error {
 	started := time.Now()
+	var hook IndexBatchHook
+	if len(hooks) > 0 {
+		hook = hooks[0]
+	}
 	messages, err := store.ReadIndexJobs()
 	if err != nil {
 		return err
@@ -77,7 +100,13 @@ func processIndexBatch(store IndexStore) error {
 	}
 
 	if len(events) > 0 {
-		if err := store.BulkIndexEvents(events); err != nil {
+		if hook != nil {
+			if err := hook(); err != nil {
+				metrics.SearchIndexFailures.WithLabelValues("hook").Inc()
+				return err
+			}
+		}
+		if err := store.BulkIndexEvents(ctx, events); err != nil {
 			metrics.SearchIndexFailures.WithLabelValues("bulk_index").Inc()
 			return err
 		}

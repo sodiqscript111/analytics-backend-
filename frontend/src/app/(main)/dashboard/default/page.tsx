@@ -76,7 +76,7 @@ async function fetchSearchEvents(
   }
 }
 
-export default function Page() {
+function RealtimeAnalyticsPage() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -358,5 +358,19 @@ export default function Page() {
         onLoadMore={handleLoadMore}
       />
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="flex min-h-[320px] items-center justify-center rounded-xl border bg-card text-sm text-muted-foreground">
+          Loading realtime analytics...
+        </div>
+      }
+    >
+      <RealtimeAnalyticsPage />
+    </React.Suspense>
   );
 }

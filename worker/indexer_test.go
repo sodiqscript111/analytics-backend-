@@ -2,6 +2,7 @@ package worker
 
 import (
 	"analytics-backend/models"
+	"context"
 	"errors"
 	"testing"
 	"time"
@@ -11,7 +12,7 @@ import (
 
 type MockIndexStore struct {
 	ReadIndexJobsFunc   func() ([]redis.XMessage, error)
-	BulkIndexEventsFunc func(events []models.Event) error
+	BulkIndexEventsFunc func(ctx context.Context, events []models.Event) error
 	AckIndexJobsFunc    func(ids ...string) error
 }
 
@@ -22,9 +23,9 @@ func (m *MockIndexStore) ReadIndexJobs() ([]redis.XMessage, error) {
 	return nil, nil
 }
 
-func (m *MockIndexStore) BulkIndexEvents(events []models.Event) error {
+func (m *MockIndexStore) BulkIndexEvents(ctx context.Context, events []models.Event) error {
 	if m.BulkIndexEventsFunc != nil {
-		return m.BulkIndexEventsFunc(events)
+		return m.BulkIndexEventsFunc(ctx, events)
 	}
 	return nil
 }
@@ -54,7 +55,7 @@ func TestProcessIndexBatch_AcksOnSuccess(t *testing.T) {
 				},
 			}, nil
 		},
-		BulkIndexEventsFunc: func(events []models.Event) error {
+		BulkIndexEventsFunc: func(ctx context.Context, events []models.Event) error {
 			if len(events) != 1 {
 				t.Fatalf("expected 1 event, got %d", len(events))
 			}
@@ -72,7 +73,7 @@ func TestProcessIndexBatch_AcksOnSuccess(t *testing.T) {
 		},
 	}
 
-	if err := processIndexBatch(store); err != nil {
+	if err := processIndexBatch(context.Background(), store); err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
 	if !acked {
@@ -98,7 +99,7 @@ func TestProcessIndexBatch_DoesNotAckOnIndexFailure(t *testing.T) {
 				},
 			}, nil
 		},
-		BulkIndexEventsFunc: func(events []models.Event) error {
+		BulkIndexEventsFunc: func(ctx context.Context, events []models.Event) error {
 			return errors.New("elastic down")
 		},
 		AckIndexJobsFunc: func(ids ...string) error {
@@ -107,7 +108,7 @@ func TestProcessIndexBatch_DoesNotAckOnIndexFailure(t *testing.T) {
 		},
 	}
 
-	if err := processIndexBatch(store); err == nil {
+	if err := processIndexBatch(context.Background(), store); err == nil {
 		t.Fatal("expected indexing error")
 	}
 	if acked {

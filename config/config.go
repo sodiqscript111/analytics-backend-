@@ -16,7 +16,18 @@ type Config struct {
 }
 
 type ServerConfig struct {
-	Port int `yaml:"port"`
+	Port          int        `yaml:"port"`
+	MaxJSONSizeMB int        `yaml:"max_json_size_mb"`
+	Demo          DemoConfig `yaml:"demo"`
+}
+
+type DemoConfig struct {
+	Enabled                       bool   `yaml:"enabled"`
+	PprofEnabled                  bool   `yaml:"pprof_enabled"`
+	AllowReset                    bool   `yaml:"allow_reset"`
+	RunnerBaseURL                 string `yaml:"runner_base_url"`
+	GrafanaEmbedURL               string `yaml:"grafana_embed_url"`
+	DefaultScenarioTimeoutSeconds int    `yaml:"default_scenario_timeout_seconds"`
 }
 
 type RedisConfig struct {

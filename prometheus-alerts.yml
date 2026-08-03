@@ -2,17 +2,17 @@ groups:
   - name: analytics-backend
     rules:
       - alert: AnalyticsHighStreamBacklog
-        expr: max(analytics_stream_backlog) > 1000
-        for: 10m
+        expr: max(analytics_stream_backlog{stream="events:index",group="event-indexers"}) > 5000
+        for: 1m
         labels:
-          severity: warning
+          severity: critical
         annotations:
-          summary: Redis stream backlog is high
-          description: A Redis consumer group has more than 1000 pending messages for at least 10 minutes.
+          summary: Index backlog is above 5000 now
+          description: The events:index consumer backlog has exceeded 5000 pending messages and the system is in an actual overload state.
 
       - alert: AnalyticsIngestionFailuresSpike
         expr: increase(analytics_events_failed_total[5m]) > 25
-        for: 5m
+        for: 2m
         labels:
           severity: warning
         annotations:
@@ -20,19 +20,55 @@ groups:
           description: More than 25 failed event operations were recorded in the last 5 minutes.
 
       - alert: AnalyticsNoActiveWorkers
-        expr: sum(analytics_active_workers) < 1
+        expr: sum(analytics_active_workers{worker_type="aggregator"}) < 1
         for: 2m
         labels:
           severity: critical
         annotations:
-          summary: No active analytics workers detected
-          description: No aggregator or indexer workers are currently reporting as active.
+          summary: No active aggregator workers detected
+          description: Aggregator workers are no longer reporting as active.
+
+      - alert: AnalyticsIndexerWorkersDown
+        expr: sum(analytics_active_workers{worker_type="indexer"}) < 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: No active indexer workers detected
+          description: Indexer workers are no longer reporting as active.
 
       - alert: AnalyticsSearchIndexFailures
         expr: increase(analytics_search_index_failures_total[10m]) > 0
-        for: 10m
+        for: 2m
         labels:
           severity: warning
         annotations:
           summary: Search indexing failures detected
           description: Search indexing has reported one or more failures in the last 10 minutes.
+
+      - alert: AnalyticsBacklogForecastHigh
+        expr: (max(predict_linear(analytics_stream_backlog{stream="events:index",group="event-indexers"}[3m], 15 * 60)) > bool 5000) * (max(analytics_stream_backlog{stream="events:index",group="event-indexers"}) > bool 1000) * (sum(rate(analytics_events_processed_total[5m])) > bool sum(rate(analytics_search_events_indexed_total[5m])))
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Index backlog is projected to grow beyond 5000 soon
+          description: The events:index consumer backlog is already growing and is projected to exceed 5000 pending messages within the next 15 minutes if indexing stays slower than ingestion.
+
+      - alert: AnalyticsHeapForecastHigh
+        expr: predict_linear(go_memstats_heap_alloc_bytes[3m], 15 * 60) > 5.36870912e+08
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Heap usage is projected to exceed 512 MiB soon
+          description: Go heap growth suggests the process may exceed 512 MiB within the next 15 minutes.
+
+      - alert: AnalyticsHighP95APILatency
+        expr: histogram_quantile(0.95, sum by (le, endpoint) (rate(analytics_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: API latency is elevated
+          description: P95 API latency is above 1 second on one or more endpoints.

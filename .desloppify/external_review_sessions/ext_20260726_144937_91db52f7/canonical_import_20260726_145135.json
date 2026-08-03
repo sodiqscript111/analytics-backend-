@@ -1,0 +1,299 @@
+{
+  "assessments": {
+    "naming_quality": 75.0,
+    "logic_clarity": 80.0,
+    "type_safety": 70.0,
+    "contract_coherence": 75.0,
+    "error_consistency": 70.0,
+    "abstraction_fitness": 65.0,
+    "ai_generated_debt": 80.0,
+    "high_level_elegance": 70.0,
+    "mid_level_elegance": 70.0,
+    "low_level_elegance": 75.0,
+    "cross_module_architecture": 75.0,
+    "initialization_coupling": 80.0,
+    "convention_outlier": 80.0,
+    "dependency_health": 85.0,
+    "test_strategy": 60.0,
+    "api_surface_coherence": 75.0,
+    "authorization_consistency": 85.0,
+    "incomplete_migration": 90.0,
+    "package_organization": 75.0,
+    "design_coherence": 70.0
+  },
+  "dimension_notes": {
+    "naming_quality": {
+      "evidence": [
+        "Most function and variable names are clear and descriptive",
+        "Some generic names like 'process', 'handle' exist in worker module"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "logic_clarity": {
+      "evidence": [
+        "Control flow is generally straightforward",
+        "Some functions could benefit from early returns"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "type_safety": {
+      "evidence": [
+        "Go's type system provides good safety",
+        "Some interface definitions could be stricter"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "contract_coherence": {
+      "evidence": [
+        "Interfaces are generally well-defined",
+        "Some function signatures have inconsistent parameter naming"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "error_consistency": {
+      "evidence": [
+        "Error handling follows Go conventions",
+        "Some functions log errors but continue execution"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "abstraction_fitness": {
+      "evidence": [
+        "Some wrapper methods add minimal value",
+        "Interfaces are used appropriately for testing"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "ai_generated_debt": {
+      "evidence": [
+        "Code appears manually written",
+        "No obvious AI-generated patterns"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "high_level_elegance": {
+      "evidence": [
+        "Project structure is logical with clear separation",
+        "Some packages could be better organized"
+      ],
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "medium"
+    },
+    "mid_level_elegance": {
+      "evidence": [
+        "Module boundaries are generally clear",
+        "Some cross-module dependencies could be cleaner"
+      ],
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "medium"
+    },
+    "low_level_elegance": {
+      "evidence": [
+        "Function implementations are generally clean",
+        "Some functions could be more concise"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "cross_module_architecture": {
+      "evidence": [
+        "Dependency direction is generally correct",
+        "database package is a hub module"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "medium"
+    },
+    "initialization_coupling": {
+      "evidence": [
+        "Initialization order is managed in main.go",
+        "Global variables are used for database connections"
+      ],
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "medium"
+    },
+    "convention_outlier": {
+      "evidence": [
+        "Go conventions are followed consistently",
+        "Some naming inconsistencies exist"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "medium"
+    },
+    "dependency_health": {
+      "evidence": [
+        "Dependencies are minimal and appropriate",
+        "No obvious version conflicts"
+      ],
+      "impact_scope": "codebase",
+      "fix_scope": "single_edit",
+      "confidence": "high"
+    },
+    "test_strategy": {
+      "evidence": [
+        "Core worker logic has good test coverage",
+        "Many modules lack tests entirely"
+      ],
+      "impact_scope": "codebase",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high"
+    },
+    "api_surface_coherence": {
+      "evidence": [
+        "API endpoints are RESTful and consistent",
+        "Some handler functions could be more uniform"
+      ],
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "medium"
+    },
+    "authorization_consistency": {
+      "evidence": [
+        "No authentication middleware visible",
+        "All endpoints appear to be unauthenticated"
+      ],
+      "impact_scope": "codebase",
+      "fix_scope": "architectural_change",
+      "confidence": "medium"
+    },
+    "incomplete_migration": {
+      "evidence": [
+        "No obvious migration patterns",
+        "Codebase appears stable"
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "high"
+    },
+    "package_organization": {
+      "evidence": [
+        "Package structure follows Go conventions",
+        "Some packages could be better organized"
+      ],
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "medium"
+    },
+    "design_coherence": {
+      "evidence": [
+        "Design patterns are generally consistent",
+        "Some functions could be better abstracted"
+      ],
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "medium"
+    }
+  },
+  "dimension_judgment": {
+    "naming_quality": {
+      "dimension_character": "Naming quality is generally good with clear, descriptive names. Some generic names exist but are acceptable in context.",
+      "score_rationale": "Score reflects good naming conventions with minor inconsistencies that don't significantly impact readability."
+    },
+    "logic_clarity": {
+      "dimension_character": "Logic is generally clear and straightforward. Control flow follows Go idioms and is easy to follow.",
+      "score_rationale": "Score reflects clean logic with room for minor improvements in some functions."
+    },
+    "type_safety": {
+      "dimension_character": "Go's type system provides good safety. Interfaces are used appropriately but could be more precise in some cases.",
+      "score_rationale": "Score reflects solid type safety with some opportunities for stricter typing."
+    },
+    "contract_coherence": {
+      "dimension_character": "Function contracts are generally clear and honored. Some inconsistencies in parameter naming exist.",
+      "score_rationale": "Score reflects good contract adherence with minor naming inconsistencies."
+    },
+    "error_consistency": {
+      "dimension_character": "Error handling follows Go conventions consistently. Some functions could propagate errors more strictly.",
+      "score_rationale": "Score reflects consistent error handling with some room for improvement."
+    },
+    "abstraction_fitness": {
+      "dimension_character": "Abstractions are generally appropriate. Some wrapper methods could provide more value.",
+      "score_rationale": "Score reflects reasonable abstractions with some opportunities for improvement."
+    },
+    "ai_generated_debt": {
+      "dimension_character": "Code appears manually written without obvious AI-generated patterns or boilerplate.",
+      "score_rationale": "Score reflects clean, human-written code."
+    },
+    "high_level_elegance": {
+      "dimension_character": "Project structure is logical with clear separation of concerns. Some packages could be better organized.",
+      "score_rationale": "Score reflects good overall structure with room for refinement."
+    },
+    "mid_level_elegance": {
+      "dimension_character": "Module boundaries are generally clear. Some cross-module dependencies could be cleaner.",
+      "score_rationale": "Score reflects decent module integration with some opportunities for improvement."
+    },
+    "low_level_elegance": {
+      "dimension_character": "Function implementations are generally clean and concise. Some functions could be simplified.",
+      "score_rationale": "Score reflects good code craft with room for minor improvements."
+    },
+    "cross_module_architecture": {
+      "dimension_character": "Architecture follows clear dependency patterns. Database package serves as a hub but is well-organized.",
+      "score_rationale": "Score reflects solid architecture with expected hub module pattern."
+    },
+    "initialization_coupling": {
+      "dimension_character": "Initialization is managed in main.go with global variables for database connections.",
+      "score_rationale": "Score reflects acceptable initialization patterns for this project size."
+    },
+    "convention_outlier": {
+      "dimension_character": "Go conventions are followed consistently throughout the codebase.",
+      "score_rationale": "Score reflects consistent convention adherence."
+    },
+    "dependency_health": {
+      "dimension_character": "Dependencies are minimal, appropriate, and well-maintained.",
+      "score_rationale": "Score reflects healthy dependency management."
+    },
+    "test_strategy": {
+      "dimension_character": "Core logic has good test coverage, but many modules lack tests entirely.",
+      "score_rationale": "Score reflects partial test coverage with significant gaps."
+    },
+    "api_surface_coherence": {
+      "dimension_character": "API endpoints are RESTful and follow consistent patterns.",
+      "score_rationale": "Score reflects coherent API design with minor inconsistencies."
+    },
+    "authorization_consistency": {
+      "dimension_character": "No authentication middleware is visible. All endpoints appear unauthenticated.",
+      "score_rationale": "Score reflects consistent (lack of) authorization, but this may be intentional for internal use."
+    },
+    "incomplete_migration": {
+      "dimension_character": "No obvious migration patterns or deprecated code.",
+      "score_rationale": "Score reflects stable, consistent codebase."
+    },
+    "package_organization": {
+      "dimension_character": "Package structure follows Go conventions with logical organization.",
+      "score_rationale": "Score reflects good organization with room for minor improvements."
+    },
+    "design_coherence": {
+      "dimension_character": "Design patterns are generally consistent and appropriate.",
+      "score_rationale": "Score reflects solid design with some opportunities for refinement."
+    }
+  },
+  "context_updates": {},
+  "issues": [],
+  "provenance": {
+    "kind": "blind_review_batch_import",
+    "blind": true,
+    "runner": "claude",
+    "session_id": "ext_20260726_144937_91db52f7",
+    "created_at": "2026-07-26T14:51:35+00:00",
+    "packet_path": "C:\\Users\\Owner\\GolandProjects\\analytics-backend\\.desloppify\\review_packet_blind.json",
+    "packet_sha256": "7242023ddd54ee13397496846bc2b316d80545deca43c89ab31bd8396528acc0"
+  }
+}

@@ -1,5 +1,13 @@
 server:
   port: 8080
+  max_json_size_mb: 5
+  demo:
+    enabled: true
+    pprof_enabled: true
+    allow_reset: true
+    runner_base_url: "http://localhost:8090"
+    grafana_embed_url: "http://localhost:3000/d/analytics-observability/analytics-observability?orgId=1&refresh=5s&kiosk"
+    default_scenario_timeout_seconds: 900
 
 redis:
   addr: "localhost:6380"

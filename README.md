@@ -179,6 +179,54 @@ The monitoring stack is included in Docker Compose.
 - Grafana loads a starter observability dashboard automatically
 - Prometheus loads starter alert rules automatically
 
+## Demoing Observability
+
+For a controlled observability demo, the repo now supports demo-only fault injection and Go runtime profiling.
+
+1. Set `server.demo.enabled: true` in `config.yaml`
+2. Set `server.demo.pprof_enabled: true` if you want live heap and goroutine profiles
+3. Start the stack with `docker compose up -d --build`
+4. Generate traffic with either:
+
+```bash
+go run ./cmd/loadtest -level high -duration 2m
+```
+
+or:
+
+```bash
+go run ./cmd/stress
+```
+
+5. Inject controlled faults while watching Grafana and Prometheus:
+
+```bash
+curl -X POST http://localhost:8080/demo/faults/config \
+  -H "Content-Type: application/json" \
+  -d "{\"ingest_fixed_delay_ms\":300,\"ingest_error_rate\":0.1}"
+```
+
+```bash
+curl -X POST http://localhost:8080/demo/faults/config \
+  -H "Content-Type: application/json" \
+  -d "{\"memory_leak_mb_per_sec\":16,\"memory_leak_max_mb\":256}"
+```
+
+6. Reset demo faults after the run:
+
+```bash
+curl -X POST http://localhost:8080/demo/faults/reset
+```
+
+Useful demo endpoints:
+
+- `GET /demo/faults/status`
+- `GET /debug/pprof/`
+- `GET /debug/pprof/heap`
+- `GET /debug/pprof/goroutine`
+
+The Grafana dashboard includes forecast panels for heap growth and stream backlog, and Prometheus now includes predictive alerts using `predict_linear(...)`.
+
 ## Notes For Self-Hosting
 
 - This repo is straightforward for technical users to fork and self-host.
