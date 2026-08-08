@@ -182,11 +182,15 @@ func processAggregatedBatch(store EventStore) error {
 
 	for i, aggEvent := range aggEvents {
 		userIDs := userIDsList[i]
+		seen := make(map[string]bool)
 		for _, userID := range userIDs {
-			allUserMaps = append(allUserMaps, models.UserEventMap{
-				AggregatedEventID: aggEvent.ID,
-				UserID:            userID,
-			})
+			if !seen[userID] {
+				seen[userID] = true
+				allUserMaps = append(allUserMaps, models.UserEventMap{
+					AggregatedEventID: aggEvent.ID,
+					UserID:            userID,
+				})
+			}
 		}
 	}
 
