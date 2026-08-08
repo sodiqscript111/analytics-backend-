@@ -2,7 +2,9 @@ package database
 
 import (
 	"analytics-backend/config"
+	"analytics-backend/models"
 	"context"
+	"encoding/json"
 	"log"
 	"time"
 
@@ -32,24 +34,33 @@ func InitRedis(cfg config.RedisConfig) {
 	log.Println("Connected to Redis")
 }
 
-func PushToRecentFeed(ctx context.Context, eventJSON []byte, snowflakeID int64) error {
+func PushToRecentFeedBatch(ctx context.Context, events []models.Event) error {
+	if len(events) == 0 {
+		return nil
+	}
 	started := time.Now()
 	pipe := Rdb.Pipeline()
 
-	pipe.ZAdd(ctx, "events:recent", redis.Z{
-		Score:  float64(snowflakeID),
-		Member: eventJSON,
-	})
+	for _, event := range events {
+		eventJSON, err := json.Marshal(event)
+		if err != nil {
+			continue // skip unmarshalable events
+		}
+		pipe.ZAdd(ctx, "events:recent", redis.Z{
+			Score:  float64(event.ID),
+			Member: eventJSON,
+		})
+	}
 
 	pipe.ZRemRangeByRank(ctx, "events:recent", 0, -51)
 
 	_, err := pipe.Exec(ctx)
-	observeRedisOperation("push_recent_feed", "events:recent", started, err)
+	observeRedisOperation("push_recent_feed_batch", "events:recent", started, err)
 
 	if err != nil && err.Error() == "WRONGTYPE Operation against a key holding the wrong kind of value" {
 		log.Println("Detected key type mismatch for events:recent, deleting old key...")
 		Rdb.Del(ctx, "events:recent")
-		return PushToRecentFeed(ctx, eventJSON, snowflakeID)
+		return PushToRecentFeedBatch(ctx, events)
 	}
 
 	return err
@@ -62,9 +73,22 @@ func GetRecentFeed(ctx context.Context) ([]string, error) {
 	return results, err
 }
 
-func PublishEvent(ctx context.Context, eventJSON []byte) error {
+func PublishEventBatch(ctx context.Context, events []models.Event) error {
+	if len(events) == 0 {
+		return nil
+	}
 	started := time.Now()
-	err := Rdb.Publish(ctx, "events:stream", eventJSON).Err()
-	observeRedisOperation("publish_event", "events:stream", started, err)
+	pipe := Rdb.Pipeline()
+
+	for _, event := range events {
+		eventJSON, err := json.Marshal(event)
+		if err != nil {
+			continue // skip unmarshalable events
+		}
+		pipe.Publish(ctx, "events:stream", eventJSON)
+	}
+	
+	_, err := pipe.Exec(ctx)
+	observeRedisOperation("publish_event_batch", "events:stream", started, err)
 	return err
 }

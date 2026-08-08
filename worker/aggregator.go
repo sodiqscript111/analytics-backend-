@@ -5,7 +5,6 @@ import (
 	"analytics-backend/metrics"
 	"analytics-backend/models"
 	"context"
-	"encoding/json"
 	"log"
 	"strconv"
 	"time"
@@ -34,8 +33,8 @@ type EventStore interface {
 	BatchCreateAggregatedEvents(aggEvents []*models.AggregatedEvent) error
 	BatchCreateUserEventMaps(userMaps []models.UserEventMap) error
 	EnqueueEventsForIndexing(ctx context.Context, events []models.Event) error
-	PushToRecentFeed(ctx context.Context, data []byte, id int64) error
-	PublishEvent(ctx context.Context, data []byte) error
+	PushToRecentFeedBatch(ctx context.Context, events []models.Event) error
+	PublishEventBatch(ctx context.Context, events []models.Event) error
 	AckMessage(ids ...string) error
 }
 
@@ -63,16 +62,16 @@ func (s *DefaultEventStore) EnqueueEventsForIndexing(ctx context.Context, events
 	return database.EnqueueEventsForIndexing(ctx, events)
 }
 
-func (s *DefaultEventStore) PushToRecentFeed(ctx context.Context, data []byte, id int64) error {
-	return database.PushToRecentFeed(ctx, data, id)
+func (s *DefaultEventStore) PushToRecentFeedBatch(ctx context.Context, events []models.Event) error {
+	return database.PushToRecentFeedBatch(ctx, events)
 }
 
 func (s *DefaultEventStore) AckMessage(ids ...string) error {
 	return database.AckMessage(ids...)
 }
 
-func (s *DefaultEventStore) PublishEvent(ctx context.Context, data []byte) error {
-	return database.PublishEvent(ctx, data)
+func (s *DefaultEventStore) PublishEventBatch(ctx context.Context, events []models.Event) error {
+	return database.PublishEventBatch(ctx, events)
 }
 
 func StartAggregatorWorker(ctx context.Context, control *LoopControl, workerName string, store EventStore) {
@@ -196,17 +195,13 @@ func processAggregatedBatch(store EventStore) error {
 		return err
 	}
 
-	for _, event := range decodedEvents {
-		if jsonBytes, err := json.Marshal(event); err == nil {
-			if err := store.PushToRecentFeed(database.Ctx, jsonBytes, event.ID); err != nil {
-				log.Printf("Failed to push event %d to recent feed: %v", event.ID, err)
-				return err
-			}
-			if err := store.PublishEvent(database.Ctx, jsonBytes); err != nil {
-				log.Printf("Failed to publish event %d: %v", event.ID, err)
-				return err
-			}
-		}
+	if err := store.PushToRecentFeedBatch(database.Ctx, decodedEvents); err != nil {
+		log.Printf("Failed to push batch of %d events to recent feed: %v", len(decodedEvents), err)
+		return err
+	}
+	if err := store.PublishEventBatch(database.Ctx, decodedEvents); err != nil {
+		log.Printf("Failed to publish batch of %d events: %v", len(decodedEvents), err)
+		return err
 	}
 
 	if err := store.EnqueueEventsForIndexing(database.Ctx, decodedEvents); err != nil {

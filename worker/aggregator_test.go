@@ -16,8 +16,8 @@ type MockEventStore struct {
 	BatchCreateAggregatedEventsFunc func(aggEvents []*models.AggregatedEvent) error
 	BatchCreateUserEventMapsFunc    func(userMaps []models.UserEventMap) error
 	EnqueueEventsForIndexingFunc    func(ctx context.Context, events []models.Event) error
-	PushToRecentFeedFunc            func(ctx context.Context, data []byte, id int64) error
-	PublishEventFunc                func(ctx context.Context, data []byte) error
+	PushToRecentFeedBatchFunc       func(ctx context.Context, events []models.Event) error
+	PublishEventBatchFunc           func(ctx context.Context, events []models.Event) error
 	AckMessageFunc                  func(ids ...string) error
 }
 
@@ -57,16 +57,16 @@ func (m *MockEventStore) EnqueueEventsForIndexing(ctx context.Context, events []
 	return nil
 }
 
-func (m *MockEventStore) PushToRecentFeed(ctx context.Context, data []byte, id int64) error {
-	if m.PushToRecentFeedFunc != nil {
-		return m.PushToRecentFeedFunc(ctx, data, id)
+func (m *MockEventStore) PushToRecentFeedBatch(ctx context.Context, events []models.Event) error {
+	if m.PushToRecentFeedBatchFunc != nil {
+		return m.PushToRecentFeedBatchFunc(ctx, events)
 	}
 	return nil
 }
 
-func (m *MockEventStore) PublishEvent(ctx context.Context, data []byte) error {
-	if m.PublishEventFunc != nil {
-		return m.PublishEventFunc(ctx, data)
+func (m *MockEventStore) PublishEventBatch(ctx context.Context, events []models.Event) error {
+	if m.PublishEventBatchFunc != nil {
+		return m.PublishEventBatchFunc(ctx, events)
 	}
 	return nil
 }
@@ -133,7 +133,7 @@ func TestProcessAggregatedBatch_Success(t *testing.T) {
 			}
 			return nil
 		},
-		PublishEventFunc: func(ctx context.Context, data []byte) error {
+		PublishEventBatchFunc: func(ctx context.Context, events []models.Event) error {
 			return nil
 		},
 		AckMessageFunc: func(ids ...string) error {
@@ -201,7 +201,7 @@ func TestProcessAggregatedBatch_AcksEvenWhenIndexEnqueueFails(t *testing.T) {
 		EnqueueEventsForIndexingFunc: func(ctx context.Context, events []models.Event) error {
 			return errors.New("queue down")
 		},
-		PublishEventFunc: func(ctx context.Context, data []byte) error {
+		PublishEventBatchFunc: func(ctx context.Context, events []models.Event) error {
 			return nil
 		},
 		AckMessageFunc: func(ids ...string) error {
