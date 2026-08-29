@@ -1,4 +1,4 @@
-# Analytics Backend & Real-time Dashboard
+# Analytics Backend & Real-time Dashboard [work in progress]
 
 A highly-concurrent, self-hosted event analytics stack featuring a Go-powered ingestion API and a dynamic React/Next.js real-time dashboard. 
 
